@@ -1,5 +1,5 @@
 #!/bin/bash
-QA_NAME=Motion
+QA_NAME=MotionTest
 source "$(dirname "$0")/common.sh"
 cat Tests/Preview.swift Tests/Clip.swift > "$W/$QA_NAME.swift"; qa_app "$W/$QA_NAME.swift" -O
 mkdir -p "$W/motion"

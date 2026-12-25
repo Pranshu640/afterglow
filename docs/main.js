@@ -3,11 +3,9 @@ const root = document.documentElement, still = matchMedia('(prefers-reduced-moti
 
 // Edge light colors, one set per cover: top, left, right, bottom
 const light = {
-  0: ['#b06a9c', '#d9708a', '#a566b0', '#4a3f9a'],
-  3: ['#ff8a3c', '#ff6414', '#ff6414', '#ffb07a'],
-  6: ['#ff5a9d', '#f7418a', '#f7418a', '#a83f86'],
-  9: ['#c7ddd4', '#9fc4b8', '#9fc4b8', '#4e6f69'],
-  12: ['#7b86ff', '#4453e6', '#4453e6', '#2a37a8'],
+  0: ['#ff9a5c', '#e0561c', '#e0561c', '#8a3412'],
+  3: ['#d6d6d6', '#a8a8a8', '#a8a8a8', '#5c5c5c'],
+  6: ['#8fb3b8', '#d98a3a', '#7d9a5a', '#5a4a34'],
 }
 const paint = key => ['--top', '--left', '--right', '--bottom'].forEach((v, i) => root.style.setProperty(v, light[key][i]))
 
@@ -103,7 +101,7 @@ function sleeve(key) {
 }
 covers.ontimeupdate = () => {
   if (chosen !== null && covers.currentTime > chosen + 2.7) covers.currentTime = chosen + 0.6
-  if (!down) sleeve(chosen ?? Math.min(12, Math.floor(covers.currentTime / 3) * 3))
+  if (!down) sleeve(chosen ?? Math.min(6, Math.floor(covers.currentTime / 3) * 3))
 }
 covers.onended = () => { covers.currentTime = 0; covers.play() }
 sleeves.forEach(b => { b.onclick = () => { chosen = +b.dataset.at; covers.currentTime = chosen + 0.05; sleeve(chosen); if (!still) covers.play().catch(() => {}) } })

@@ -24,11 +24,26 @@ final class SkyView:NSView {
         let gold = NSColor(d.accent)
         let animate = active+1 == d.i && active>=0 && d.speed>0 && !d.reduced && !rebuild
         let span = d.i+1 < d.score.words.count ? d.score.words[d.i+1].start-d.current.start:0.5
-        let duration = min(0.33,max(0.09,span*0.82))/max(slowest,d.speed)
+        let duration = Motion.time(span,d.speed)
+        let fade = active+1 == d.i && active>=0 && d.speed>0 && !d.reduced && ink == gold && lastSize == size
         if rebuild {
             ink = gold
-            region = first;lastSize = size
-            nodes.removeAll();layer?.sublayers = nil
+            lastSize = size
+            nodes.removeAll()
+            // The finished constellation clears quickly while the next one starts.
+            let fading = region>=0 && fade ? layer?.sublayers ?? []:[]
+            for l in layer?.sublayers ?? [] where !fading.contains(l) {l.removeFromSuperlayer()}
+            if !fading.isEmpty {
+                CATransaction.begin();CATransaction.setDisableActions(true)
+                CATransaction.setCompletionBlock {fading.forEach {$0.removeFromSuperlayer()}}
+                for l in fading {
+                    let from = (l.presentation() ?? l).opacity
+                    l.removeAllAnimations();l.opacity = 0
+                    Motion.add(l,"opacity",from:from,to:0,0.16,Motion.carry)
+                }
+                CATransaction.commit()
+            }
+            region = first
             let dust = CAShapeLayer(),points = CGMutablePath()
             for i in 1...150 {
                 let x = (sin(Double(i)*7.83)+1)*0.5*d.w,y = (cos(Double(i)*13.22)+1)*0.5*d.h
@@ -73,27 +88,24 @@ final class SkyView:NSView {
             let target = CATransform3DMakeScale(hot ? 1:scale,hot ? 1:scale,1)
             let spark = CATransform3DMakeScale(hot ? 1:0.38,hot ? 1:0.38,1)
             if animate {
-                func tween(_ node:CALayer,_ key:String,_ from:Any,_ to:Any,_ name:String) {
-                    let a = CABasicAnimation(keyPath:key)
-                    a.fromValue = from;a.toValue = to;a.duration = duration
-                    a.timingFunction = CAMediaTimingFunction(controlPoints:0.18,0.82,0.27,1)
-                    node.add(a,forKey:name)
-                }
+                // Start from what is on screen, so a fast run of words never jumps.
+                let seen = word.presentation() ?? word,glow = star.presentation() ?? star
+                let curve = seen.animation(forKey:"position") == nil && !hot ? Motion.travel:Motion.carry
                 if hot {
-                    tween(edge,"strokeEnd",0,1,"trace")
-                    tween(star,"opacity",0,1,"fade")
-                    tween(word,"opacity",0,1,"fade")
-                }
-                tween(star,"transform",NSValue(caTransform3D:CATransform3DRotate(star.transform,hot ? -1.15:0,0,0,1)),NSValue(caTransform3D:spark),"roll")
-                tween(word,"position",NSValue(point:word.position),NSValue(point:end),"flight")
-                tween(word,"transform",NSValue(caTransform3D:word.transform),NSValue(caTransform3D:target),"roll")
+                    Motion.add(edge,"strokeEnd",from:0,to:1,duration*0.8,curve)
+                    Motion.add(star,"opacity",from:0,to:1,duration*0.4,curve)
+                    Motion.add(word,"opacity",from:0,to:1,duration*0.5,curve)
+                } else {Motion.add(word,"opacity",from:seen.opacity,to:0.72,duration,curve)}
+                Motion.add(star,"transform",from:NSValue(caTransform3D:hot ? CATransform3DMakeScale(0.1,0.1,1):glow.transform),to:NSValue(caTransform3D:spark),duration,curve)
+                Motion.add(word,"position",from:NSValue(point:hot ? end:seen.position),to:NSValue(point:end),duration,curve)
+                Motion.add(word,"transform",from:NSValue(caTransform3D:hot ? CATransform3DMakeScale(0.82,0.82,1):seen.transform),to:NSValue(caTransform3D:target),duration,curve)
             } else {
                 star.removeAllAnimations();word.removeAllAnimations();edge.removeAllAnimations()
             }
             star.opacity = visible ? 1:0;star.transform = spark
             edge.strokeEnd = visible ? 1:0
             word.position = end;word.transform = target
-            word.opacity = hot ? 1:visible ? 0.76:0
+            word.opacity = hot ? 1:visible ? 0.72:0
         }
         active = d.i
     }

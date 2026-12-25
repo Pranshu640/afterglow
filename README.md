@@ -4,7 +4,7 @@ A free Mac player for whatever you already have on. Spotify, Apple Music or a br
 
 [**Download for Mac**](https://github.com/Pranshu640/afterglow/releases/latest/download/Afterglow.dmg) · [Releases](https://github.com/Pranshu640/afterglow/releases)
 
-[![Afterglow showing the lyrics of St. Louis Blues over a dusk scene](docs/media/song.jpg)](https://github.com/Pranshu640/afterglow/releases/latest)
+[![Afterglow showing Dracula by Tame Impala word by word](docs/media/song.jpg)](https://pranshu640.github.io/afterglow/)
 
 Requires macOS 15 or later on Apple silicon or Intel. There is no account, trial or paid tier.
 
@@ -122,8 +122,6 @@ The code is under the [MIT license](LICENSE). Some bundled material has its own 
 
 - MediaRemote Adapter is under the BSD 3-Clause license in [Vendor/LICENSE](Vendor/LICENSE).
 - The website font, Archivo, is under the SIL Open Font License.
-- The song on the website is "St. Louis Blues" by W. C. Handy, recorded by Bessie Smith in 1925. The [transfer from the Internet Archive](https://archive.org/details/the-st-louis-blues) is under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) and was shortened. It is not covered by the MIT license.
-- The music in the trailer was generated with AI through [Soundza](https://soundza.com).
-- The sheet music covers date from 1908 to 1927 and come from Wikimedia Commons.
+- The website and trailer are screen recordings of the app playing "Dracula" and "Loser" by Tame Impala and "My Moon My Man" by FINNEAS. The songs and covers belong to their artists and are not covered by the MIT license.
 
 Afterglow is an independent project and is not affiliated with Apple, Spotify or YouTube.

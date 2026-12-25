@@ -97,8 +97,8 @@ struct KaraokeLine:View {
             }
         }
         .scaleEffect(active || hover || scrolling || reduced ? 1:0.94,anchor:.leading)
-        
-        .animation(reduced ? nil:.easeOut(duration:0.28*motionScale),value:active)
+        // The line grows on the same curve that scrolls it into place.
+        .animation(reduced ? nil:Motion.settle,value:active)
         .animation(.easeOut(duration:0.18*motionScale),value:hover)
     }
 }

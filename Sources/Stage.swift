@@ -81,7 +81,7 @@ struct TimedText:View {
         return p.lines.lastIndex(where:{$0.time <= t && !Score.isBreak($0.text)}) ?? -1
     }
     func follow(_ proxy:ScrollViewProxy,_ animated:Bool) {
-        withAnimation(animated && !reduced ? .spring(duration:0.58*motionScale,bounce:0.08) : nil) {
+        withAnimation(animated && !reduced ? Motion.settle : nil) {
             proxy.scrollTo(max(0,active),anchor:UnitPoint(x:0,y:0.30))
         }
     }
@@ -93,7 +93,6 @@ struct TimedText:View {
                         Color.clear.frame(height:g.size.height*0.30)
                         ForEach(p.lines.indices,id:\.self) { i in
                             let line = p.lines[i]
-                            let focused = i == active || i == hover
                             Button {
                                 p.seek(line.time-p.delay);scrolling = false;active = i;follow(proxy,true)
                             } label: {
@@ -106,7 +105,6 @@ struct TimedText:View {
                                     .contentShape(Rectangle())
                             }.buttonStyle(.plain).disabled(!p.track.seekable).id(i)
                             .onHover {on in if on {hover = i} else if hover == i {hover = nil}}
-                            .animation(.easeInOut(duration:0.28*motionScale),value:focused)
                         }
                         Color.clear.frame(height:g.size.height*0.68)
                     }
