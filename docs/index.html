@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterglow · Free Mac player that turns your music into light and lyrics</title>
+<meta name="description" content="Afterglow is a free, open source Mac player for whatever you already have on. Seven animated lyric styles, edge light taken from the album cover, and no account.">
+<meta name="theme-color" content="#0b0a20">
+<meta property="og:title" content="Afterglow · Lights down, lyrics up">
+<meta property="og:description" content="A free, open source Mac player for whatever you already have on.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pranshu640.github.io/afterglow/">
+<meta property="og:image" content="https://pranshu640.github.io/afterglow/media/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="media/icon.webp">
+<link rel="preload" href="fonts/Archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="media/sky.webp" as="image" fetchpriority="high">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="edge" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+<header class="nav dimmable">
+  <a class="mark" href="#top"><img src="media/icon.webp" width="28" height="28" alt="">Afterglow</a>
+  <nav>
+    <a href="#styles">Styles</a>
+    <a href="#light">Light</a>
+    <a href="#free">Why free</a>
+    <a href="https://github.com/Pranshu640/afterglow">GitHub</a>
+  </nav>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="scene" aria-hidden="true">
+    <div class="sky"></div>
+    <div class="sun"></div>
+    <div class="land"></div>
+    <div class="dark"></div>
+  </div>
+  <div class="intro dimmable">
+    <h1><span>Lights down,</span> <span>lyrics up</span></h1>
+    <p>Afterglow is a free Mac player for whatever you already have on. Spotify, Apple Music or a browser tab keeps playing, and your screen becomes the song.</p>
+    <div class="actions">
+      <a class="button" href="https://github.com/Pranshu640/afterglow/releases/latest/download/Afterglow.dmg">Download for Mac</a>
+      <button class="quiet" type="button" data-trailer>Watch the trailer</button>
+    </div>
+  </div>
+  <figure class="player">
+    <div class="screen" id="screen">
+      <video id="song" src="media/song.mp4" poster="media/song.jpg" width="1600" height="900" muted loop playsinline preload="metadata" aria-label="Afterglow showing St. Louis Blues word by word over a sunset"></video>
+      <button class="listen" type="button" id="listen"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 2.6v10.8L13 8z" fill="currentColor"/></svg><span>Play it with the lights down</span></button>
+      <button class="leave" type="button" id="leave">Lights up <kbd>esc</kbd></button>
+    </div>
+    <figcaption class="dimmable">Recorded from the app. The song is “St. Louis Blues”, sung by Bessie Smith with Louis Armstrong on cornet, 14 January 1925</figcaption>
+  </figure>
+</section>
+
+<section class="styles dimmable" id="styles">
+  <div class="head">
+    <h2>One line, seven ways to see it</h2>
+    <p>Pick a style and the same words are staged differently. Afterglow remembers your choice, and the controls fade out after three seconds so only the song is left.</p>
+  </div>
+  <div class="stage">
+    <div class="tabs" role="tablist" aria-label="Lyric styles">
+      <button role="tab" aria-selected="true"  aria-controls="style-view" data-clip="fisheye" data-note="The word being sung swells through a lens while its neighbors turn away">Fisheye</button>
+      <button role="tab" aria-selected="false" aria-controls="style-view" data-clip="rush" data-note="Words fly toward you and out past the bottom of the screen">Rush</button>
+      <button role="tab" aria-selected="false" aria-controls="style-view" data-clip="constellation" data-note="Each word lights a star, and the line draws a path between them">Constellation</button>
+      <button role="tab" aria-selected="false" aria-controls="style-view" data-clip="poster" data-note="Up to four words at a time, set loud and slightly crooked">Poster</button>
+      <button role="tab" aria-selected="false" aria-controls="style-view" data-clip="messages" data-note="The song arrives like a conversation, one bubble per line">Messages</button>
+      <button role="tab" aria-selected="false" aria-controls="style-view" data-clip="video" data-note="Bold captions you can lift out and float over a music video">Video</button>
+      <button role="tab" aria-selected="false" aria-controls="style-view" data-clip="flow" data-note="The full lyric beside the sleeve. Scroll ahead, or click a line to jump there">Flow</button>
+    </div>
+    <div class="view" id="style-view" role="tabpanel">
+      <video id="style" src="media/fisheye.mp4" width="1440" height="810" muted loop playsinline preload="none" aria-label="The selected lyric style"></video>
+      <p id="note" aria-live="polite">The word being sung swells through a lens while its neighbors turn away</p>
+    </div>
+  </div>
+</section>
+
+<section class="light dimmable" id="light">
+  <div class="head">
+    <h2>The light comes from the cover</h2>
+    <p>Afterglow samples the edges of the artwork and runs those colors around the window, or around your whole display. Pick a sleeve and watch the edge of this page.</p>
+  </div>
+  <div class="room"><video id="covers" src="media/covers.mp4" width="1440" height="810" muted playsinline preload="none" aria-label="The player changing color as the cover changes"></video></div>
+  <div class="sleeves" role="group" aria-label="Choose a cover">
+    <button data-at="0" aria-pressed="true"><img src="media/c0.webp" alt="" loading="lazy"><b>St. Louis Blues</b><span>1925</span></button>
+    <button data-at="3" aria-pressed="false"><img src="media/c1.webp" alt="" loading="lazy"><b>Carolina in the Morning</b><span>1922</span></button>
+    <button data-at="6" aria-pressed="false"><img src="media/c2.webp" alt="" loading="lazy"><b>’S Wonderful</b><span>1927</span></button>
+    <button data-at="9" aria-pressed="false"><img src="media/c3.webp" alt="" loading="lazy"><b>Take Me Out to the Ball Game</b><span>1908</span></button>
+    <button data-at="12" aria-pressed="false"><img src="media/c4.webp" alt="" loading="lazy"><b>Over There</b><span>1917</span></button>
+  </div>
+</section>
+
+<section class="kit dimmable">
+  <div class="float"><video id="mini" src="media/mini.mp4" width="1068" height="384" muted loop playsinline preload="none" aria-label="The floating mini player"></video></div>
+  <div class="list">
+    <h2>Small when you need the screen back</h2>
+    <dl>
+      <div><dt>Mini player</dt><dd>Stays on top of everything, over any space <kbd>⌘2</kbd></dd></div>
+      <div><dt>Lyrics over video</dt><dd>Lay the words over a YouTube video. Clicks pass straight through</dd></div>
+      <div><dt>Sharper covers</dt><dd>Swaps a blurry thumbnail for a matching cover up to 1600 pixels</dd></div>
+      <div><dt>Timing by ear</dt><dd>Words late or early? Tap <kbd>[</kbd> or <kbd>]</kbd> and it is remembered for that song</dd></div>
+      <div><dt>Your own lyrics</dt><dd>Open any timed LRC file, including word by word ones</dd></div>
+      <div><dt>Cover styles</dt><dd>Halftone, ASCII, stitch and scanlines, drawn live from the artwork</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="free dimmable" id="free">
+  <p class="price">$0</p>
+  <div>
+    <h2>I wasn’t going to pay for this, so you don’t have to</h2>
+    <p>Apps like this tend to cost five or ten dollars. This one is for people who want it and would rather not. There is no trial, no account and no paid tier, and the code is open under the MIT license.</p>
+    <h3>What leaves your Mac</h3>
+    <p>If you turn on lyrics for a player, the title and artist go to LRCLIB to find them. For sharper covers they go to Apple’s catalog, and you can switch that off. Your audio is never sent anywhere.</p>
+  </div>
+</section>
+
+<section class="last dimmable" id="download">
+  <div class="shore" aria-hidden="true"></div>
+  <img src="media/icon.webp" width="112" height="112" alt="Afterglow icon">
+  <h2>Put something on</h2>
+  <a class="button" href="https://github.com/Pranshu640/afterglow/releases/latest/download/Afterglow.dmg">Download for Mac</a>
+  <p>macOS 15 or later, Apple silicon and Intel</p>
+  <details><summary>If your Mac blocks the first launch</summary><p>Afterglow is signed, but Apple hasn’t notarized it yet. Try to open it once, then go to System Settings, Privacy &amp; Security and choose Open Anyway. The source is on GitHub if you would rather build it yourself.</p></details>
+</section>
+</main>
+
+<footer class="dimmable">
+  <p><a href="https://github.com/Pranshu640/afterglow">Source on GitHub</a><a href="https://github.com/Pranshu640/afterglow/releases">All releases</a><a href="https://github.com/Pranshu640/afterglow/issues">Report a problem</a></p>
+  <p>“St. Louis Blues” by W. C. Handy, 1925 recording, <a href="https://archive.org/details/the-st-louis-blues">transfer from the Internet Archive</a>, used under <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>, shortened. Sheet music covers are in the public domain, from <a href="https://commons.wikimedia.org/wiki/Category:Sheet_music_covers">Wikimedia Commons</a>. Afterglow is an independent project and is not affiliated with Apple, Spotify or YouTube.</p>
+</footer>
+
+<dialog id="trailer" aria-label="Afterglow trailer"><video src="media/trailer.mp4" poster="media/trailer.jpg" controls playsinline preload="none"></video><form method="dialog"><button class="quiet">Close</button></form></dialog>
+<script src="main.js" defer></script>
+</body>
+</html>
