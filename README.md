@@ -2,9 +2,9 @@
 
 A free Mac player for whatever you already have on. Spotify, Apple Music or a browser tab keeps playing the sound, and Afterglow puts the cover, the light and the lyrics on your screen.
 
-[**Download for Mac**](https://github.com/Pranshu640/afterglow/releases/latest/download/Afterglow.dmg) · [Website](https://pranshu640.github.io/afterglow/) · [Releases](https://github.com/Pranshu640/afterglow/releases)
+[**Download for Mac**](https://github.com/Pranshu640/afterglow/releases/latest/download/Afterglow.dmg) · [Releases](https://github.com/Pranshu640/afterglow/releases)
 
-[![Afterglow showing the lyrics of St. Louis Blues over a dusk scene](docs/media/song.jpg)](https://pranshu640.github.io/afterglow/)
+[![Afterglow showing the lyrics of St. Louis Blues over a dusk scene](docs/media/song.jpg)](https://github.com/Pranshu640/afterglow/releases/latest)
 
 Requires macOS 15 or later on Apple silicon or Intel. There is no account, trial or paid tier.
 
