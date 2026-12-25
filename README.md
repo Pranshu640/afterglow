@@ -1,0 +1,128 @@
+# Afterglow
+
+A free Mac player for whatever you already have on. Spotify, Apple Music or a browser tab keeps playing the sound, and Afterglow puts the cover, the light and the lyrics on your screen.
+
+[**Download for Mac**](https://github.com/Pranshu640/afterglow/releases/latest/download/Afterglow.dmg) · [Website](https://pranshu640.github.io/afterglow/) · [Releases](https://github.com/Pranshu640/afterglow/releases)
+
+[![Afterglow showing the lyrics of St. Louis Blues over a dusk scene](docs/media/song.jpg)](https://pranshu640.github.io/afterglow/)
+
+Requires macOS 15 or later on Apple silicon or Intel. There is no account, trial or paid tier.
+
+The app is signed with a Developer ID but not notarized yet, so macOS blocks the first launch. Try to open it once, then choose **Open Anyway** in **System Settings → Privacy & Security**.
+
+Afterglow is a controller for the active Now Playing session. It follows the session macOS selects when you switch apps or browser tabs.
+
+## Getting started
+
+1. Open Afterglow. Start a track in Music, Spotify or YouTube Music, or play a video in your browser. **Players** in the Mac menu bar opens those services. Spotify opens in the browser if the desktop app is missing.
+2. Choose the speech bubble, then click **Enable Lyrics** for the current source, or use **Open LRC** to load a UTF-8 timed text file. With timed lyrics, open the style menu at the upper right to switch between seven views. In Flow, click a line to seek. Scroll to read ahead. Automatic following resumes after four seconds. Use **… → Lyrics Timing** to adjust timing.
+3. Use the green window button to enter full screen. Click the selected lyrics or list icon to hide that pane. Click the picture-in-picture icon at the bottom right to open the always-on-top mini player. Drag its background to move it. The waveform menu bar icon brings Afterglow back after you close its windows.
+4. To display controls while locked, turn on **Show Controls on Lock Screen** in the waveform menu. This is off by default. Anyone at the Mac may then see media details, including lyrics, and use the controls. The compact panel does not handle login, unlock your Mac or replace the system Lock Screen. macOS may suppress it. The panel only appears while the app is running and a session is present.
+
+| Key | Action |
+| --- | --- |
+| Control–Command–F | Toggle full screen |
+| Command–E | Expand or collapse the cover |
+| Command–1 / Command–2 | Main / floating player |
+| Command–L / Command–J | Lyrics / Playing Next |
+| Space | Play or pause from the main window |
+| `]` or Command–`]` | Show lyrics 0.1 seconds later when they are ahead of the singer |
+| `[` or Command–`[` | Show lyrics 0.1 seconds earlier when they lag behind |
+| Command–0 | Reset only this song to its original timing |
+| Left / Right | Seek ten seconds |
+| Command–Q | Quit and stop monitoring |
+
+## Lighting, effects and lyrics
+
+Open the **grid icon** at the upper right. Turn **Poster behind lyrics** on or off across all seven views, choose Original, Halftone, ASCII, Stitch or Scanlines, and adjust **Dim poster**. Your preferences persist across tracks and launches. The separate video overlay is transparent so the underlying video stays visible.
+
+The **lightbulb** controls the edge lighting, color palette and adjustable side waveforms. Choose **Colors → From cover** to sample seven positions along each edge of the artwork. The moving highlights follow those colors around the perimeter. Choose **Custom** to set your own colors. Increase **Wave height** for longer bars or disable **Side waveforms**. **Glow around main display** extends the lights to the desktop. Reduce Motion disables travel and pulsing.
+
+The visual tempo follows available player BPM or defaults to 112 BPM. Use **Tap tempo** several times or move the slider to set a tempo for this song. **Auto** clears that override. The moving bars are decorative by default.
+
+**Live rhythm for this app** is optional and off on launch. It uses macOS ScreenCaptureKit with audio output only. The first use may require permission in Privacy & Security. This feature processes the current application's output locally, potentially including other tabs in the same browser. It does not capture microphone or screen frames, write an audio recording, or upload audio. It stops on a source app change, screen lock or quit. The live level adjusts the size of the waves, and onset intervals provide a tempo estimate after several seconds. Irregular rhythms or protected streams can yield an inaccurate estimate or no usable signal. Manual tempo remains available.
+
+### Singing along
+
+Afterglow starts at the timestamps in the lyrics. While the main player is focused, tap **]** if the words appear too soon or **[** if they appear too late. Each tap moves the lyrics by 0.1 seconds and shows the total correction. The song keeps playing. The Mac **Lyrics Timing** menu also lists the shortcuts. **… → Lyrics Timing** adds half-second adjustments.
+
+Afterglow saves adjustments locally using the source app, title and artist, so a video can have a different offset from a studio track in another player. The same metadata in the same player shares an offset. An untitled track gets a temporary correction. Press **Command–0** to clear the current correction. The old global lead no longer applies.
+
+During instrumental breaks the last words stay visible. Before the first word, animated styles show only the chosen background. On instrumental tracks, Flow centers the sleeve. Standard line timing is approximate between lyric lines.
+
+### Lyric styles
+
+Press **⌘L** or click the speech bubble. With timed lyrics, click the current style name in the upper right to see all seven choices. The player remembers the selected style. During playback, the controls fade after about three seconds in the six animated views. Move the pointer over the window to reveal them. Reduce Motion disables the zooming word transitions, animated lighting and lyric sweep.
+
+| Style | Behavior |
+| --- | --- |
+| Flow | Scroll through lines next to the cover. The active line fills as it plays. |
+| Rush | Upcoming words move forward and the outgoing one expands past the bottom edge. |
+| Fisheye | Oversized letters curve around a convex lens. Surrounding words recede. Rush and Fisheye blur during fast movement and sharpen on arrival. |
+| Messages | Alternating bubbles grow as the words arrive. Sides follow line order, regardless of vocalist. |
+| Constellation | Word stars connect into clusters. Click a star to seek on supported tracks. |
+| Poster | Groups of up to four words pop into an offset type composition. |
+| Video | Preview bold text on artwork, then move it over the source app. |
+
+For **YouTube Music video**, put the browser on the same display as Afterglow and leave the video tab selected. In Afterglow choose **Video → Overlay on video**. The browser stays in control of playback. The words pass clicks through and hide when you switch to another app. The overlay follows a whole application, so it can appear over other tabs in that browser. Use the waveform menu → **Stop Video Lyrics** or click Afterglow in the Dock to return. This feature neither captures the screen nor downloads the video.
+
+Enhanced LRC files provide word timestamps. With standard timed lines, the word effects estimate timing from word lengths and line duration. Adjust the offset in Settings to compensate for a consistent delay. If only plain text is available, the lyrics stay scrollable. Import a timed file to enable animated styles.
+
+## Cover art
+
+Click the artwork to move between the immersive and compact views. The expanded view uses the original cover in the center with mirrored and softened sides. Choose **Settings → Cover Art** to check the current pixel dimensions, visit the matched release, or switch off online artwork. A matched image may take a few seconds to appear.
+
+**Find HD Covers on Apple Music** is enabled by default. For small square artwork on Apple Music, Spotify, and songs with album metadata from other players, Afterglow sends the song title and primary artist to [Apple’s catalog](https://performance-partners.apple.com/search-api). It compares thumbnails with the source artwork locally before accepting a larger version. It requests up to 1600 × 1600 pixels. The image cache holds up to three matches in memory. Unmatched covers, offline playback and wide video thumbnails use the original image. No audio is sent or retrieved.
+
+## What depends on the source
+
+- Check the Now Playing panel in Control Center first. A browser tab that does not publish a media session cannot be controlled here. Resume playback in the intended tab, then choose **Reconnect** from the waveform menu if needed.
+- Some sites send a browser name, video thumbnail, or channel instead of album details. Small images stay at or below their native pixel dimensions. When a large image is unavailable, the player places the thumbnail above the controls. The built-in view displays artwork. To watch video, use the overlay described above.
+- Skip buttons become 15-second jumps when the player supports seeking but has no track commands. Some players ignore remote commands even when they advertise support. Unavailable shuffle and repeat controls are hidden. Shuffle, repeat and upcoming titles depend on the source. Playing Next shows a read-only snapshot, and links back to the active player if that snapshot contains no upcoming tracks.
+- The speaker slider changes Mac output volume. Click the speaker at the bottom right to reveal the volume slider and output picker. The picker changes the Mac's default audio device. Some digital outputs have their own volume controls.
+- The star saves a title and artist locally in the Favorites menu. It does not modify the original library. Imported lyrics are held in memory for this session.
+- Online lyrics are opt-in per application. A browser setting covers all of that browser's media sessions, including videos. When enabled, title and artist search terms are sent to [LRCLIB](https://lrclib.net/docs). The service may have plain text, a different recording, or no result. Disable automatic lookup under **Settings**. Lyrics lookup sends no audio.
+
+## Build it yourself
+
+You need the Xcode command line tools. Afterglow is built with the macOS 27 version. Nothing else is downloaded.
+
+```bash
+./build.sh
+open build/Afterglow.app
+```
+
+The result is a universal app with an ad hoc signature, which is enough to run it on your own Mac. To sign for distribution, pass a Developer ID identity. `ARCHS` limits the build to one architecture.
+
+```bash
+SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" ./build.sh
+```
+
+`./release.sh` does the same and packs a signed `build/Afterglow.dmg`. If `NOTARY_PROFILE` names a notarytool keychain profile, it also notarizes and staples the disk image.
+
+### Checks
+
+Everything is written to `build/qa`.
+
+| Command | What it does |
+| --- | --- |
+| `bash Tests/checks.sh` | Model checks for tracks, lyrics, timing and tempo |
+| `bash Tests/gallery.sh` | Renders all seven lyric styles, then checks the overlay and mini player lifecycle |
+| `bash Tests/preview.sh` | Builds a separate test app and checks transport commands against a mock. It reads the live session but never controls it. Its captures include the title and artwork of whatever is playing |
+| `bash Tests/benchmark.sh` | Process CPU for the artwork view and four lyric styles, excluding WindowServer and GPU |
+| `bash Tests/clip.sh spec.json` | Records the real interface frame by frame on a slowed clock, as used for the website |
+
+## How it reads the current song
+
+The media bridge includes [MediaRemote Adapter](https://github.com/ungive/mediaremote-adapter/tree/9e9dcbe4f05e322a35e818c256b3e960c3a74f28), with a queue command added in `Sources/Queue.m`. It uses the system Perl runtime and Apple's private MediaRemote framework, so a macOS update can break it. That is also why Afterglow is not on the Mac App Store.
+
+## License
+
+The code is under the [MIT license](LICENSE). Some bundled material has its own terms:
+
+- MediaRemote Adapter is under the BSD 3-Clause license in [Vendor/LICENSE](Vendor/LICENSE).
+- The website font, Archivo, is under the SIL Open Font License.
+- The song on the website is "St. Louis Blues" by W. C. Handy, recorded by Bessie Smith in 1925. The [transfer from the Internet Archive](https://archive.org/details/the-st-louis-blues) is under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) and was shortened. It is not covered by the MIT license.
+- The sheet music covers date from 1908 to 1927 and come from Wikimedia Commons.
+
+Afterglow is an independent project and is not affiliated with Apple, Spotify or YouTube.
