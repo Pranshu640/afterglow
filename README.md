@@ -123,6 +123,7 @@ The code is under the [MIT license](LICENSE). Some bundled material has its own 
 - MediaRemote Adapter is under the BSD 3-Clause license in [Vendor/LICENSE](Vendor/LICENSE).
 - The website font, Archivo, is under the SIL Open Font License.
 - The song on the website is "St. Louis Blues" by W. C. Handy, recorded by Bessie Smith in 1925. The [transfer from the Internet Archive](https://archive.org/details/the-st-louis-blues) is under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) and was shortened. It is not covered by the MIT license.
+- The music in the trailer was generated with AI through [Soundza](https://soundza.com).
 - The sheet music covers date from 1908 to 1927 and come from Wikimedia Commons.
 
 Afterglow is an independent project and is not affiliated with Apple, Spotify or YouTube.

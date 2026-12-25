@@ -8,5 +8,5 @@ if [ -z "${REUSE:-}" ]; then
   qa_app "$harness" -O
 fi
 pids=()
-for spec in "${SPECS[@]}"; do "$A/Contents/MacOS/Afterglow" -ApplePersistenceIgnoreState YES --clip "$spec" & pids+=($!); done
+for spec in "${SPECS[@]}"; do "$A/Contents/MacOS/Afterglow" -NSAppSleepDisabled YES -ApplePersistenceIgnoreState YES --clip "$spec" & pids+=($!); done
 for pid in "${pids[@]}"; do wait "$pid"; done
