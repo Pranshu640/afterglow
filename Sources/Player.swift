@@ -19,12 +19,13 @@ final class Player: ObservableObject {
 
     private var artTask:Task<Void,Never>?
     private var artSource:Data?
+    private var sourceSize = CGSize.zero
     private var artVersion = UUID()
     private(set) var albumURL:URL?
     @Published var highResolution = !UserDefaults.standard.bool(forKey:"disableCatalog")
     var resolution:String {
-        guard let image = artwork else {return "No source artwork"}
-        let size = pixelSize(image)
+        guard artwork != nil else {return "No source artwork"}
+        let size = sourceSize
         let suffix = albumURL == nil ? "Source" : "Apple Music"
         return "\(Int(size.width)) × \(Int(size.height)) · \(suffix)"
     }
@@ -47,8 +48,9 @@ final class Player: ObservableObject {
         guard let data = item.artwork, let native = NSImage(data:data) else {
             blur = duskBlur;artwork = nil;return
         }
-        blur = softened(native);artwork = native
         let pixels = pixelSize(native)
+        sourceSize = pixels
+        blur = softened(native);artwork = enlarged(native)
         let musicApp = ["com.apple.Music","com.spotify.client"].contains(item.bundle)
         guard highResolution, !item.title.isEmpty, !item.artist.isEmpty,
               musicApp || (!item.album.isEmpty && item.duration >= 20 && item.duration < 1200),
@@ -61,6 +63,7 @@ final class Player: ObservableObject {
                       self.track.id == item.id, self.highResolution else {return}
                 let image = NSImage(cgImage:replacement.image,size:.zero)
                 self.albumURL = replacement.albumURL
+                self.sourceSize = pixelSize(image)
                 self.blur = softened(image)
                 self.artwork = image
             } catch { /* Keep the source at its native size when offline. */ }

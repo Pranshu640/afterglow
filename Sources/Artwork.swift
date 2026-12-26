@@ -21,6 +21,20 @@ func pixelSize(_ image:NSImage) -> CGSize {
     return CGSize(width:rep.pixelsWide,height:rep.pixelsHigh)
 }
 
+// Browsers can publish covers as small as 60 px. Enlarge those smoothly so they
+// read as a soft-focus cover instead of a stamp on black.
+func enlarged(_ art:NSImage) -> NSImage {
+    let size = pixelSize(art), long = max(size.width,size.height)
+    guard long > 0, long < 300, let cg = art.cgImage(forProposedRect:nil,context:nil,hints:nil) else {return art}
+    let k = 1400/long
+    let big = CIImage(cgImage:cg).clampedToExtent().transformed(by:.init(scaleX:k,y:k))
+        .applyingGaussianBlur(sigma:Double(k)*0.55)
+    guard let out = renderer.createCGImage(big,from:CGRect(x:0,y:0,width:(size.width*k).rounded(),height:(size.height*k).rounded())) else {return art}
+    let rep = NSBitmapImageRep(cgImage:out), image = NSImage(size:.init(width:out.width,height:out.height))
+    image.addRepresentation(rep)
+    return image
+}
+
 struct Cover {
     let image:CGImage
     let albumURL:URL?
@@ -50,14 +64,20 @@ actor CoverCatalog {
             let name = normalized(trackName ?? "")
             let artist = normalized(artistName ?? "")
             let by = normalized(key.artist)
-            guard !name.isEmpty, !artist.isEmpty, !by.isEmpty,
-                  name == normalized(key.title) || name == normalized(track.title),
+            guard !artist.isEmpty, !by.isEmpty,
                   by == artist || by.contains(artist) || artist.contains(by) ||
                   by.components(separatedBy:"and").first == artist.components(separatedBy:"and").first
                   else {return -1}
-            let sameAlbum = !track.album.isEmpty && normalized(collectionName ?? "") == normalized(track.album)
+            let release = normalized(collectionName ?? ""), album = normalized(track.album)
+            let sameAlbum = !album.isEmpty && release == album
+            guard !name.isEmpty, name == normalized(key.title) || name == normalized(track.title) else {
+                // The catalog can miss a song but list the rest of its album, which has the same cover.
+                // Editions often add a suffix, like Deluxe.
+                let edition = min(album.count,release.count) >= 4 && (release.hasPrefix(album) || album.hasPrefix(release))
+                return artist == by && (sameAlbum || edition) ? (sameAlbum ? 3:1) : -1
+            }
             let diff = abs(Double(trackTimeMillis ?? 0)/1000-track.duration)
-            return (sameAlbum ? 10:0) + (artist == by ? 4:0) + (diff < 3 ? 4:0)
+            return 4 + (sameAlbum ? 10:0) + (artist == by ? 4:0) + (diff < 3 ? 4:0)
         }
     }
     private struct Response:Decodable {let results:[Release]}
@@ -109,24 +129,39 @@ actor CoverCatalog {
         let reference = Self.grid(original)
         let key = [track.id,track.album].joined(separator:"|")
         if let cached = recent[key], Self.distance(reference,Self.grid(cached.image)) < 24 { return cached }
+        let info = track.lookup
+        let artist = info.artist.replacingOccurrences(of:#"(?i)(?:,| & | and | feat\.? ).*$"#,with:"",options:.regularExpression)
+        var seen = Set<URL>()
+        if let cover = try await match(track,artist+" "+info.title,original,reference,&seen) {return keep(cover,key)}
+        guard !track.album.isEmpty,
+              let cover = try await match(track,artist+" "+track.album,original,reference,&seen) else {return nil}
+        return keep(cover,key)
+    }
+    private func keep(_ cover:Cover,_ key:String) -> Cover {
+        order.removeAll {$0 == key}
+        order.append(key)
+        recent[key] = cover
+        while order.count > 3 {recent.removeValue(forKey:order.removeFirst())}
+        return cover
+    }
+    private func match(_ track:Track,_ term:String,_ original:CGImage,_ reference:[UInt8],_ seen:inout Set<URL>) async throws -> Cover? {
         lastSearch.removeAll { Date().timeIntervalSince($0) > 60 }
         guard lastSearch.count < 18 else {return nil}
         lastSearch.append(Date())
-        let info = track.lookup
         var parts = URLComponents(string:"https://itunes.apple.com/search")!
-        let artist = info.artist.replacingOccurrences(of:#"(?i)(?:,| & | and | feat\.? ).*$"#,with:"",options:.regularExpression)
-        parts.queryItems = [URLQueryItem(name:"term",value:artist+" "+info.title), URLQueryItem(name:"media",value:"music"),
+        parts.queryItems = [URLQueryItem(name:"term",value:term), URLQueryItem(name:"media",value:"music"),
                             URLQueryItem(name:"entity",value:"song"), URLQueryItem(name:"limit",value:"15"),
                             URLQueryItem(name:"country",value:"US")]
         guard let search = parts.url else {return nil}
         let result = try await fetch(search,image:false)
         let releases = try JSONDecoder().decode(Response.self,from:result).results
         let ranked = releases.map { ($0,$0.rank(for:track)) }.filter { $0.1 >= 0 }.sorted {$0.1 > $1.1}
-        var seen = Set<URL>()
+        var tried = 0
         for (candidate,_) in ranked {
             try Task.checkCancellation()
             guard let thumbnail = candidate.artworkUrl100,seen.insert(thumbnail).inserted else { continue }
-            if seen.count > 4 {break}
+            tried += 1
+            if tried > 4 {break}
             guard let small = try? await fetch(thumbnail,image:true),let sample = Self.decode(small),
                   Self.distance(reference,Self.grid(sample)) < 26 else {continue}
             let base = thumbnail.deletingLastPathComponent()
@@ -138,10 +173,6 @@ actor CoverCatalog {
                 guard difference < 26 else {break}
                 let link = candidate.collectionViewUrl
                 let cover = Cover(image:image,albumURL:link?.host == "music.apple.com" && link?.scheme == "https" ? link : nil,difference:difference)
-                order.removeAll {$0 == key}
-                order.append(key)
-                recent[key] = cover
-                while order.count > 3 {recent.removeValue(forKey:order.removeFirst())}
                 return cover
             }
         }

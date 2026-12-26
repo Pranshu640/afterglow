@@ -8,7 +8,7 @@ A free Mac player for whatever you already have on. Spotify, Apple Music or a br
 
 Requires macOS 15 or later on Apple silicon or Intel. There is no account, trial or paid tier.
 
-The app is signed with a Developer ID but not notarized yet, so macOS blocks the first launch. Try to open it once, then choose **Open Anyway** in **System Settings → Privacy & Security**.
+The app is signed and notarized by Apple.
 
 Afterglow is a controller for the active Now Playing session. It follows the session macOS selects when you switch apps or browser tabs.
 
@@ -72,12 +72,12 @@ Enhanced LRC files provide word timestamps. With standard timed lines, the word 
 
 Click the artwork to move between the immersive and compact views. The expanded view uses the original cover in the center with mirrored and softened sides. Choose **Settings → Cover Art** to check the current pixel dimensions, visit the matched release, or switch off online artwork. A matched image may take a few seconds to appear.
 
-**Find HD Covers on Apple Music** is enabled by default. For small square artwork on Apple Music, Spotify, and songs with album metadata from other players, Afterglow sends the song title and primary artist to [Apple’s catalog](https://performance-partners.apple.com/search-api). It compares thumbnails with the source artwork locally before accepting a larger version. It requests up to 1600 × 1600 pixels. The image cache holds up to three matches in memory. Unmatched covers, offline playback and wide video thumbnails use the original image. No audio is sent or retrieved.
+**Find HD Covers on Apple Music** is enabled by default. For small square artwork on Apple Music, Spotify, and songs with album metadata from other players, Afterglow sends the song title, album and primary artist to [Apple’s catalog](https://performance-partners.apple.com/search-api). It compares thumbnails with the source artwork locally before accepting a larger version. It requests up to 1600 × 1600 pixels. The image cache holds up to three matches in memory. If the catalog doesn’t list the song, the cover of its album is used. Unmatched covers and offline playback use the original image, enlarged with a soft focus when it is smaller than 300 pixels. Wide video thumbnails use the original image. No audio is sent or retrieved.
 
 ## What depends on the source
 
 - Check the Now Playing panel in Control Center first. A browser tab that does not publish a media session cannot be controlled here. Resume playback in the intended tab, then choose **Reconnect** from the waveform menu if needed.
-- Some sites send a browser name, video thumbnail, or channel instead of album details. Small images stay at or below their native pixel dimensions. When a large image is unavailable, the player places the thumbnail above the controls. The built-in view displays artwork. To watch video, use the overlay described above.
+- Some sites send a browser name, video thumbnail, or channel instead of album details. The built-in view displays artwork. To watch video, use the overlay described above.
 - Skip buttons become 15-second jumps when the player supports seeking but has no track commands. Some players ignore remote commands even when they advertise support. Unavailable shuffle and repeat controls are hidden. Shuffle, repeat and upcoming titles depend on the source. Playing Next shows a read-only snapshot, and links back to the active player if that snapshot contains no upcoming tracks.
 - The speaker slider changes Mac output volume. Click the speaker at the bottom right to reveal the volume slider and output picker. The picker changes the Mac's default audio device. Some digital outputs have their own volume controls.
 - The star saves a title and artist locally in the Favorites menu. It does not modify the original library. Imported lyrics are held in memory for this session.
@@ -110,6 +110,7 @@ Everything is written to `build/qa`.
 | `bash Tests/gallery.sh` | Renders all seven lyric styles, then checks the overlay and mini player lifecycle |
 | `bash Tests/preview.sh` | Builds a separate test app and checks transport commands against a mock. It reads the live session but never controls it. Its captures include the title and artwork of whatever is playing |
 | `bash Tests/benchmark.sh` | Process CPU for the artwork view and four lyric styles, excluding WindowServer and GPU |
+| `bash Tests/covers.sh title artist album seconds cover.jpg` | Looks up a larger cover for a small one, as the player does |
 | `bash Tests/clip.sh spec.json` | Records the real interface frame by frame on a slowed clock, as used for the website |
 
 ## How it reads the current song
