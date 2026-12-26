@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -72,8 +73,39 @@ final class Player: ObservableObject {
     @Published var lyrics: LyricsState = .off
     private(set) var score = Score([],duration:0)
     private(set) var scoreVersion = UUID()
+    // Changes with every new timing. scoreVersion only changes with the text.
+    private(set) var timingVersion = UUID()
+    let follower = Follower()
+    private var retiming:Task<Void,Never>?, watching:AnyCancellable?
     @Published var lines = [Line]() {
-        didSet {score = Score(lines,duration:track.duration);scoreVersion = UUID()}
+        didSet {
+            score = Score(lines,duration:track.duration);timingVersion = UUID()
+            if lines.map(\.text) != oldValue.map(\.text) {scoreVersion = UUID()}
+        }
+    }
+    // Everything on screen starts from here, with a time on each word.
+    private func show(_ fresh:[Line]) {
+        retiming?.cancel()
+        lines = follower.load(fresh,for:track)
+        if follower.locked != timing.heard {timing.select(track,heard:follower.locked)}
+    }
+    #if QA
+    func adopt(_ fresh:[Line]) {show(fresh)}
+    func perform(_ better:[Line],_ first:Bool) {retime(better,first)}
+    #endif
+    // Swap in better times when that keeps the word on screen or moves it on. Never back.
+    private func retime(_ better:[Line],_ first:Bool) {
+        retiming?.cancel()
+        let id = track.id
+        retiming = Task { @MainActor [weak self] in
+            for step in 0..<40 {
+                guard let self,!Task.isCancelled,self.track.id == id,better.count == self.lines.count else {return}
+                if first && !self.timing.heard {self.timing.select(self.track,heard:true)}
+                let now = self.track.playing ? self.track.position()+self.delay+Motion.lead:-1
+                if let lines = Score.swap(self.lines,better,duration:self.track.duration,now:now,force:step == 39) {self.lines = lines;return}
+                do {try await Task.sleep(for:.milliseconds(50))} catch {return}
+            }
+        }
     }
     @Published var lyricMode:LyricMode = CommandLine.arguments.contains("--fisheye") ? .lens : (LyricMode(rawValue:UserDefaults.standard.string(forKey:"lyricStyle") ?? "") ?? .rush) {
         didSet {
@@ -91,7 +123,8 @@ final class Player: ObservableObject {
     #else
     @Published private(set) var timing = LyricTiming(defaults:.standard)
     #endif
-    var delay:Double {timing.seconds}
+    // Sound reaches the ear later than it leaves the player, most of all over Bluetooth.
+    var delay:Double {timing.seconds-(follower.locked ? sound.latency:0)}
     var timed:Bool { !lines.isEmpty || lyrics == .instrumental }
     func adjustTiming(_ tenths:Int) {
         guard !lines.isEmpty else {message("Timed lyrics needed");return}
@@ -125,6 +158,8 @@ final class Player: ObservableObject {
     private var lastSeek:Date = .distantPast
     func start() {
         connected = true
+        follower.apply = {[weak self] in self?.retime($0,$1)}
+        watching = follower.$status.removeDuplicates().dropFirst().receive(on:RunLoop.main).sink {[weak self] _ in self?.objectWillChange.send()}
         remote.listen { [weak self] event in
             guard let self else {return}
             self.clearJob?.cancel()
@@ -145,9 +180,16 @@ final class Player: ObservableObject {
         if !changed && Date().timeIntervalSince(lastSeek) < 0.65 && abs(new.position()-track.position()) > 2 {
             new.elapsed = track.position();new.timestamp = Date()
         }
+        // Browsers report the position again and again, a few hundredths of a second
+        // apart. Ease into those so the lyrics don't twitch, and follow real jumps.
+        let gap = new.position()-track.position()
+        let same = !changed && new.playing && track.playing && new.rate == track.rate
+        if same && abs(gap)<0.35 {new.elapsed = track.position()+gap*0.2;new.timestamp = Date()}
+        let jumped = changed || !same || abs(gap)>=0.35
         let queueChanged = changed || track.index != new.index || track.total != new.total
         mood.rhythm.match(new)
         track = new
+        if !changed {follower.clock(new,jumped:jumped)}
         if changed {
             timing.select(new)
             toastJob?.cancel()
@@ -188,6 +230,7 @@ final class Player: ObservableObject {
         guard track.seekable else {return}
         lastSeek = Date()
         track.elapsed = min(track.duration,max(0,time));track.timestamp = lastSeek
+        follower.clock(track,jumped:true)
         command(["seek",String(Int(track.elapsed*1e6))])
         let stamp = lastSeek, id = track.id
         DispatchQueue.main.asyncAfter(deadline:.now()+1.1) { [weak self] in
@@ -197,6 +240,7 @@ final class Player: ObservableObject {
                 let actual = Track(json)
                 if actual.id == self.track.id && abs(self.track.position()-actual.position()) > 2 {
                     self.track.timestamp = actual.timestamp;self.track.elapsed = actual.elapsed
+                    self.follower.clock(self.track,jumped:true)
                     self.message("The source didn’t accept the seek")
                 }
             }
@@ -232,16 +276,16 @@ final class Player: ObservableObject {
         loadLyrics()
     }
     func use(_ song:Song) {
-        lines = Line.parse(song.syncedLyrics ?? "")
+        show(song.timed ?? Line.parse(song.syncedLyrics ?? ""))
         plain = song.plainLyrics ?? ""
         if lines.isEmpty && plain.isEmpty {lyrics = song.instrumental == true ? .instrumental:.error("No lyrics found")}
         else {lyrics = .ready}
     }
     func loadLyrics() {
         lookupTask?.cancel()
-        lines = [];plain = "";lyrics = .off
+        show([]);plain = "";lyrics = .off
         let item = track
-        if let imported = local[item.id] {lines = imported; lyrics = .ready; return}
+        if let imported = local[item.id] {show(imported); lyrics = .ready; return}
         guard granted,item.present,!item.title.isEmpty else {return}
         if let song = cache[item.id] {use(song);return}
         lyrics = .loading
@@ -266,7 +310,14 @@ final class Player: ObservableObject {
                     let songs = try JSONDecoder().decode([Song].self,from:data)
                     if let match = Song.best(songs,for:item) {
                         if self.cache.count >= 24 {self.cache.removeAll()}
-                        self.cache[item.id] = match;self.use(match);return
+                        self.cache[item.id] = match;self.use(match)
+                        // A hand-timed version of the same recording beats one time per line.
+                        if !(match.syncedLyrics ?? "").contains("<"),let timed = await HandTimed.shared.lines(for:item,like:Line.parse(match.syncedLyrics ?? "")),
+                           !Task.isCancelled,self.track.id == item.id {
+                            self.cache[item.id]?.timed = timed
+                            self.show(timed);self.lyrics = .ready
+                        }
+                        return
                     }
                 }
                 self.lyrics = .error("No matching lyrics")
@@ -285,6 +336,8 @@ final class Player: ObservableObject {
               let text = String(data:data,encoding:.utf8), !Line.parse(text).isEmpty else {message("No timed lines in this file");return}
         local[item.id] = Line.parse(text);loadLyrics();select(.lyrics)
     }
+    func matchSinger(_ on:Bool) {follower.enabled = on;if track.present {loadLyrics()}}
+    func listenAgain() {follower.halt();follower.forget();loadLyrics();message("Listening again")}
     func clearFile() {local.removeValue(forKey:track.id);loadLyrics()}
     var imported:Bool {local[track.id] != nil}
 }

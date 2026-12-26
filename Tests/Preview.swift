@@ -241,7 +241,7 @@ extension App {
                 precondition(self.mini.contentView is NSHostingView<Compact>)
                 self.showMain()
                 precondition(self.main.contentView is NSHostingView<Stage> && self.mini.contentView == nil)
-                print("All seven styles, overlay lifecycle and mini-player return verified.")
+                print("All eight styles, overlay lifecycle and mini-player return verified.")
                 NSApp.terminate(nil)
                 return
             }
@@ -273,18 +273,18 @@ extension App {
                 if keys.contains("trace"),let edge = root as? CAShapeLayer, let actual = state as? CAShapeLayer {
                     let stroke = edge.strokeEnd;restore.append {edge.strokeEnd = stroke};edge.strokeEnd = actual.strokeEnd
                 }
-                if keys.contains("exposure") {root.position = state.position;root.transform = state.transform;root.opacity = state.opacity}
-                if keys.contains("flight") || keys.contains("travel") || keys.contains("sing") {root.position = state.position}
+                if keys.contains("exposure") || keys.contains("float") {root.position = state.position;root.transform = state.transform;root.opacity = state.opacity}
+                if keys.contains("flight") || keys.contains("travel") || keys.contains(where:{$0.hasPrefix("position")}) {root.position = state.position}
                 if keys.contains("colors") || keys.contains("wave"),let g = root as? CAGradientLayer {
                     g.colors = (state as? CAGradientLayer)?.colors
                 }
-                if keys.contains("roll") || keys.contains("pulse") || keys.contains("zoom") || keys.contains(where:{$0.hasPrefix("transform.")}) {root.transform = state.transform}
+                if keys.contains("roll") || keys.contains("pulse") || keys.contains("zoom") || keys.contains(where:{$0.hasPrefix("transform")}) {root.transform = state.transform}
                 if keys.contains("fade") || keys.contains("opacity") || keys.contains("zoom") {root.opacity = state.opacity}
             }
             if let mask = root.mask {sample(mask)}
             for child in root.sublayers ?? [] {sample(child)}
         }
-        if view is SkyView || view is FlightView || view is EdgeView || view is TrailView {
+        if view is SkyView || view is FlightView || view is EdgeView || view is TrailView || view is SweepView {
             if let layer = view.layer {sample(layer)}
         } else {
             for child in view.subviews {snapshotMotion(child,&restore)}

@@ -49,7 +49,7 @@ final class TrailView:NSView {
             let fly = CAAnimationGroup()
             travel.duration = 1.35;glow.duration = 1.35
             fly.animations = [travel,glow];fly.duration = 1.35
-            fly.repeatCount = .infinity;fly.timeOffset = Double(pass)*0.45
+            fly.repeatCount = .infinity;fly.preferredFrameRateRange = CAFrameRateRange(minimum:30,maximum:60,preferred:60);fly.timeOffset = Double(pass)*0.45
             streaks.add(fly,forKey:"zoom")
         }
     }

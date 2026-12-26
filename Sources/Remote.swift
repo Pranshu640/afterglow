@@ -75,6 +75,7 @@ final class Sound: ObservableObject {
     @Published var volume = 0.0
     @Published var muted = false
     @Published var adjustable = false
+    private(set) var latency = 0.0
     private var timer:Timer?
     private let system = AudioObjectID(kAudioObjectSystemObject)
     private let output = kAudioDevicePropertyScopeOutput
@@ -112,6 +113,12 @@ final class Sound: ObservableObject {
         }
         let id = read(system,address(current),UInt32(0))
         if id != device {device = id}
+        var strm = address(kAudioDevicePropertyStreams,output), n2 = UInt32(4), first = UInt32(0)
+        _ = AudioObjectGetPropertyData(id,&strm,0,nil,&n2,&first)
+        let frames = read(id,address(kAudioDevicePropertyLatency,output),UInt32(0))+read(id,address(kAudioDevicePropertySafetyOffset,output),UInt32(0))
+            + read(id,address(kAudioDevicePropertyBufferFrameSize),UInt32(0))+(first == 0 ? 0:read(first,address(kAudioStreamPropertyLatency),UInt32(0)))
+        let late = min(0.6,Double(frames)/max(8000,read(id,address(kAudioDevicePropertyNominalSampleRate),Float64(48000))))
+        if abs(late-latency)>0.005 {latency = late}
         var a = address(vol,output), can:DarwinBoolean = false
         let ok = AudioObjectIsPropertySettable(id,&a,&can) == noErr && can.boolValue
         if ok != adjustable {adjustable = ok}

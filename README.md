@@ -15,7 +15,7 @@ Afterglow is a controller for the active Now Playing session. It follows the ses
 ## Getting started
 
 1. Open Afterglow. Start a track in Music, Spotify or YouTube Music, or play a video in your browser. **Players** in the Mac menu bar opens those services. Spotify opens in the browser if the desktop app is missing.
-2. Choose the speech bubble, then click **Enable Lyrics** for the current source, or use **Open LRC** to load a UTF-8 timed text file. With timed lyrics, open the style menu at the upper right to switch between seven views. In Flow, click a line to seek. Scroll to read ahead. Automatic following resumes after four seconds. Use **… → Lyrics Timing** to adjust timing.
+2. Choose the speech bubble, then click **Enable Lyrics** for the current source, or use **Open LRC** to load a UTF-8 timed text file. With timed lyrics, open the style menu at the upper right to switch between eight views. In Flow, click a line to seek. Scroll to read ahead. Automatic following resumes after four seconds. Use **… → Lyrics Timing** to adjust timing.
 3. Use the green window button to enter full screen. Click the selected lyrics or list icon to hide that pane. Click the picture-in-picture icon at the bottom right to open the always-on-top mini player. Drag its background to move it. The waveform menu bar icon brings Afterglow back after you close its windows.
 4. To display controls while locked, turn on **Show Controls on Lock Screen** in the waveform menu. This is off by default. Anyone at the Mac may then see media details, including lyrics, and use the controls. The compact panel does not handle login, unlock your Mac or replace the system Lock Screen. macOS may suppress it. The panel only appears while the app is running and a session is present.
 
@@ -34,7 +34,7 @@ Afterglow is a controller for the active Now Playing session. It follows the ses
 
 ## Lighting, effects and lyrics
 
-Open the **grid icon** at the upper right. Turn **Poster behind lyrics** on or off across all seven views, choose Original, Halftone, ASCII, Stitch or Scanlines, and adjust **Dim poster**. Your preferences persist across tracks and launches. The separate video overlay is transparent so the underlying video stays visible.
+Open the **grid icon** at the upper right. Turn **Poster behind lyrics** on or off across all eight views, choose Original, Halftone, ASCII, Stitch or Scanlines, and adjust **Dim poster**. Your preferences persist across tracks and launches. The separate video overlay is transparent so the underlying video stays visible.
 
 The **lightbulb** controls the edge lighting, color palette and adjustable side waveforms. Choose **Colors → From cover** to sample seven positions along each edge of the artwork. The moving highlights follow those colors around the perimeter. Choose **Custom** to set your own colors. Increase **Wave height** for longer bars or disable **Side waveforms**. **Glow around main display** extends the lights to the desktop. Reduce Motion disables travel and pulsing.
 
@@ -52,21 +52,22 @@ During instrumental breaks the last words stay visible. Before the first word, a
 
 ### Lyric styles
 
-Press **⌘L** or click the speech bubble. With timed lyrics, click the current style name in the upper right to see all seven choices. The player remembers the selected style. During playback, the controls fade after about three seconds in the six animated views. Move the pointer over the window to reveal them. Reduce Motion disables the zooming word transitions, animated lighting and lyric sweep.
+Press **⌘L** or click the speech bubble. With timed lyrics, click the current style name in the upper right to see all eight choices. The player remembers the selected style. During playback, the controls fade after about three seconds in the seven animated views. Move the pointer over the window to reveal them. Reduce Motion disables the zooming word transitions, animated lighting and lyric sweep.
 
 | Style | Behavior |
 | --- | --- |
-| Flow | Scroll through lines next to the cover. The active line fills as it plays. |
+| Flow | Scroll through lines next to the cover. Each word fills and lifts as it is sung. |
+| Bloom | Whole lines across several rows. Each word comes up into focus, and finished lines drift back. |
 | Rush | Upcoming words move forward and the outgoing one expands past the bottom edge. |
-| Fisheye | Oversized letters curve around a convex lens. Surrounding words recede. Rush and Fisheye blur during fast movement and sharpen on arrival. |
+| Fisheye | Phrases roll over a drum under a convex lens, with the rows before and after in view. |
 | Messages | Alternating bubbles grow as the words arrive. Sides follow line order, regardless of vocalist. |
 | Constellation | Word stars connect into clusters. Click a star to seek on supported tracks. |
-| Poster | Groups of up to four words pop into an offset type composition. |
+| Poster | Up to four rows of mixed type build a poster, a phrase at a time. |
 | Video | Preview bold text on artwork, then move it over the source app. |
 
 For **YouTube Music video**, put the browser on the same display as Afterglow and leave the video tab selected. In Afterglow choose **Video → Overlay on video**. The browser stays in control of playback. The words pass clicks through and hide when you switch to another app. The overlay follows a whole application, so it can appear over other tabs in that browser. Use the waveform menu → **Stop Video Lyrics** or click Afterglow in the Dock to return. This feature neither captures the screen nor downloads the video.
 
-Enhanced LRC files provide word timestamps. With standard timed lines, the word effects estimate timing from word lengths and line duration. Adjust the offset in Settings to compensate for a consistent delay. If only plain text is available, the lyrics stay scrollable. Import a timed file to enable animated styles.
+Enhanced LRC files provide word timestamps. With standard timed lines, Afterglow estimates each word from its syllables and the pace of the song, then corrects it by listening. Adjust the offset in Settings to compensate for a consistent delay. If only plain text is available, the lyrics stay scrollable. Import a timed file to enable animated styles.
 
 ## Cover art
 
@@ -81,7 +82,8 @@ Click the artwork to move between the immersive and compact views. The expanded 
 - Skip buttons become 15-second jumps when the player supports seeking but has no track commands. Some players ignore remote commands even when they advertise support. Unavailable shuffle and repeat controls are hidden. Shuffle, repeat and upcoming titles depend on the source. Playing Next shows a read-only snapshot, and links back to the active player if that snapshot contains no upcoming tracks.
 - The speaker slider changes Mac output volume. Click the speaker at the bottom right to reveal the volume slider and output picker. The picker changes the Mac's default audio device. Some digital outputs have their own volume controls.
 - The star saves a title and artist locally in the Favorites menu. It does not modify the original library. Imported lyrics are held in memory for this session.
-- Online lyrics are opt-in per application. A browser setting covers all of that browser's media sessions, including videos. When enabled, title and artist search terms are sent to [LRCLIB](https://lrclib.net/docs). The service may have plain text, a different recording, or no result. Disable automatic lookup under **Settings**. Lyrics lookup sends no audio.
+- **Match Lyrics to the Singer** (macOS 26 or later) is on when lyrics are on. Afterglow listens to the current player’s sound, recognizes the words with Apple’s on-device speech model and moves each lyric to where it is sung. macOS asks for permission to record system audio the first time. The last 26 seconds stay in memory and are never saved or sent. Only the word times are kept, in `~/Library/Application Support/Afterglow/Timing`, so the next play is right from the first line. The first play of a song is corrected as it goes. Apple may download a speech model for the language of the song. Turn it off in the **…** menu.
+- Online lyrics are opt-in per application. A browser setting covers all of that browser's media sessions, including videos. When enabled, title and artist search terms are sent to [LRCLIB](https://lrclib.net/docs). The service may have plain text, a different recording, or no result. Disable automatic lookup under **Settings**. When a hand-timed version exists in the open [AMLL database](https://github.com/amll-dev/amll-ttml-db), Afterglow downloads its index and that song’s file from GitHub. Lyrics lookup sends no audio.
 
 ## Build it yourself
 
@@ -107,7 +109,11 @@ Everything is written to `build/qa`.
 | Command | What it does |
 | --- | --- |
 | `bash Tests/checks.sh` | Model checks for tracks, lyrics, timing and tempo |
-| `bash Tests/gallery.sh` | Renders all seven lyric styles, then checks the overlay and mini player lifecycle |
+| `bash Tests/timing.sh songs.json` | Scores word timing against hand-timed songs |
+| `bash Tests/smooth.sh Bloom` | How evenly words move, at full speed |
+| `bash Tests/load.sh "MODE=Rush"` | Screen, app and memory use of one style |
+| `bash Tests/echoes.sh songs.json` | Repeated words and backing singers, on hand-timed songs |
+| `bash Tests/gallery.sh` | Renders all eight lyric styles, then checks the overlay and mini player lifecycle |
 | `bash Tests/preview.sh` | Builds a separate test app and checks transport commands against a mock. It reads the live session but never controls it. Its captures include the title and artwork of whatever is playing |
 | `bash Tests/benchmark.sh` | Process CPU for the artwork view and four lyric styles, excluding WindowServer and GPU |
 | `bash Tests/covers.sh title artist album seconds cover.jpg` | Looks up a larger cover for a small one, as the player does |

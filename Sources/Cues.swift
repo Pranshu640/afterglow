@@ -1,10 +1,11 @@
 import Foundation
 
 enum LyricMode:String,CaseIterable {
-    case flow = "Flow", rush = "Rush", lens = "Fisheye", chat = "Messages", stars = "Constellation", poster = "Poster", video = "Video"
+    case flow = "Flow", bloom = "Bloom", rush = "Rush", lens = "Fisheye", chat = "Messages", stars = "Constellation", poster = "Poster", video = "Video"
     var icon:String {
         switch self {
         case .flow:return "text.alignleft"
+        case .bloom:return "camera.filters"
         case .rush:return "wind"
         case .lens:return "circle.dotted"
         case .chat:return "bubble.left.and.bubble.right"
@@ -99,5 +100,28 @@ extension Score {
     static func isBreak(_ text:String)->Bool {
         let key = text.trimmingCharacters(in:CharacterSet(charactersIn:"♫♬♪♩🎵🎶[]()….- ").union(.whitespacesAndNewlines)).lowercased()
         return key.isEmpty || ["instrumental","instrumental break","music interlude","instrumental solo","guitar solo"].contains(key)
+    }
+}
+extension Score {
+    // Better times arrive while a word is on screen. Take them when that word
+    // stays, or moves on by one after it had its moment. Otherwise finish this
+    // line as it is and take the rest. Nil means wait.
+    static func swap(_ old:[Line],_ better:[Line],duration:Double,now:Double,force:Bool = false)->[Line]? {
+        let score = Score(old,duration:duration),fresh = Score(better,duration:duration)
+        let k = score.cursor(now)
+        guard k>=0,score.words.count == fresh.words.count,old.count == better.count else {return better}
+        func calm(_ next:Score)->Bool {
+            let n = next.cursor(now)
+            if n != k && (n != k+1 || now-score.words[k].start<0.18) {return false}
+            return n+1>=next.words.count || next.words[n+1].start>now+(n == k ? 0.02:0.14)
+        }
+        if calm(fresh) {return better}
+        // Far apart means the song was in the wrong place, so go there.
+        if abs(fresh.words[k].start-score.words[k].start)>2.5 || force {return better}
+        var mixed = better
+        let line = score.words[k].line
+        for i in 0...line {mixed[i] = old[i]}
+        if line+1<mixed.count,mixed[line+1].time<=now {return nil}
+        return calm(Score(mixed,duration:duration)) ? mixed:nil
     }
 }

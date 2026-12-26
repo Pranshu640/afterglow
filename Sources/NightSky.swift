@@ -97,8 +97,8 @@ final class SkyView:NSView {
                     Motion.add(word,"opacity",from:0,to:1,duration*0.5,curve)
                 } else {Motion.add(word,"opacity",from:seen.opacity,to:0.72,duration,curve)}
                 Motion.add(star,"transform",from:NSValue(caTransform3D:hot ? CATransform3DMakeScale(0.1,0.1,1):glow.transform),to:NSValue(caTransform3D:spark),duration,curve)
-                Motion.add(word,"position",from:NSValue(point:hot ? end:seen.position),to:NSValue(point:end),duration,curve)
-                Motion.add(word,"transform",from:NSValue(caTransform3D:hot ? CATransform3DMakeScale(0.82,0.82,1):seen.transform),to:NSValue(caTransform3D:target),duration,curve)
+                Motion.add(word,"position",from:NSValue(point:hot ? CGPoint(x:end.x,y:end.y+12*d.unit):seen.position),to:NSValue(point:end),duration,curve)
+                Motion.add(word,"transform",from:NSValue(caTransform3D:hot ? CATransform3DMakeScale(0.74,0.74,1):seen.transform),to:NSValue(caTransform3D:target),duration,curve)
             } else {
                 star.removeAllAnimations();word.removeAllAnimations();edge.removeAllAnimations()
             }

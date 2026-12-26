@@ -10,8 +10,8 @@ private struct Sweep:NSViewRepresentable {
         v.needsLayout = true
     }
 }
-private final class SweepView:NSView {
-    var config:Sweep?
+final class SweepView:NSView {
+    fileprivate var config:Sweep?
     override var isFlipped:Bool {true}
     override func hitTest(_ point:NSPoint)->NSView? {nil}
     override init(frame:NSRect) {super.init(frame:frame);wantsLayer = true}
@@ -32,46 +32,69 @@ private final class SweepView:NSView {
         var times = [now]
         for cue in line.cues where cue.time>times.last! && cue.time<=finish {times.append(cue.time)}
         if finish>times.last! {times.append(finish)}
+        let marks = times.map {line.progress(at:$0,until:spec.next)*Double(text.length)}
+        // When the highlight reaches a letter.
+        func moment(_ letter:Double)->Double {
+            guard let i = marks.lastIndex(where:{$0<=letter+0.001}) else {return now}
+            guard i+1<times.count else {return finish}
+            return times[i]+(times[i+1]-times[i])*max(0,letter-marks[i])/max(0.0001,marks[i+1]-marks[i])
+        }
+        let live = spec.track.playing && spec.track.rate>0 && finish>now
+        let clock = CACurrentMediaTime(),rate = max(slowest,spec.track.rate),em = 32*spec.scale
         for (i,row) in rows.enumerated() {
-            let value = text.attributedSubstring(from:row)
-            let w = min(bounds.width+3,ceil(value.size().width)+2)
-            let label = CATextLayer()
-            label.contentsScale = window?.backingScaleFactor ?? 2
-            label.string = value
-            label.alignmentMode = .left
-            label.frame = CGRect(x:0,y:CGFloat(i)*height,width:w,height:height+2)
-            let mask = CAGradientLayer()
-            mask.startPoint = CGPoint(x:0,y:0.5);mask.endPoint = CGPoint(x:1,y:0.5)
-            mask.colors = [NSColor.white.cgColor,NSColor.white.withAlphaComponent(0.48).cgColor]
-            mask.locations = [0.47,0.53]
-            mask.bounds = CGRect(x:0,y:0,width:w*2.5,height:height+2)
-            func position(_ time:Double)->Double {
-                let key = line.progress(at:time,until:spec.next)*Double(text.length)
-                let portion = (key-Double(row.location))/Double(row.length)
-                return min(1.1,max(-0.1,portion))*w
-            }
-            mask.position = CGPoint(x:position(now),y:(height+2)/2)
-            label.mask = mask
-            root.addSublayer(label)
-            if spec.track.playing && spec.track.rate>0 && finish>now {
-                let sweep = CAKeyframeAnimation(keyPath:"position.x")
-                var marks = times
-                // Intersect each timed segment with the boundaries of this row.
-                for (a,b) in zip(times,times.dropFirst()) {
-                    let x = line.progress(at:a,until:spec.next), y = line.progress(at:b,until:spec.next)
-                    for index in [row.location,NSMaxRange(row)] {
-                        let q = Double(index)/Double(text.length)
-                        if q>x && q<y {marks.append(a+(b-a)*(q-x)/(y-x))}
-                    }
+            let set = CTLineCreateWithAttributedString(text.attributedSubstring(from:row))
+            for part in Self.parts(text.string as NSString,row) {
+                let value = text.attributedSubstring(from:part)
+                let x = CTLineGetOffsetForStringIndex(set,part.location-row.location,nil)
+                let w = ceil(value.size().width)+2,tall = height+2
+                let label = CATextLayer()
+                label.contentsScale = window?.backingScaleFactor ?? 2
+                label.string = value;label.alignmentMode = .left
+                label.anchorPoint = .zero;label.bounds = CGRect(x:0,y:0,width:w,height:tall)
+                let home = CGPoint(x:x,y:CGFloat(i)*height)
+                label.position = home
+                root.addSublayer(label)
+                let a = moment(Double(part.location)),b = max(a+0.06,moment(Double(NSMaxRange(part))))
+                let done = min(1,max(0,(marks[0]-Double(part.location))/Double(part.length)))
+                let begun = done>0,over = done>=1
+                // The light has a soft edge about half a letter wide.
+                let soft = em*0.55,mask = CAGradientLayer(),span = w+soft
+                mask.startPoint = CGPoint(x:0,y:0.5);mask.endPoint = CGPoint(x:1,y:0.5)
+                mask.colors = [NSColor.white.cgColor,NSColor.white.withAlphaComponent(0.42).cgColor]
+                mask.bounds = CGRect(x:0,y:0,width:span*2+soft,height:tall)
+                mask.locations = [NSNumber(value:Double(span/(span*2+soft))),NSNumber(value:Double((span+soft)/(span*2+soft)))]
+                let far = -soft/2,near = w+soft/2
+                func at(_ p:Double)->CGFloat {far+(near-far)*min(1,max(0,p))}
+                mask.position = CGPoint(x:at(done),y:tall/2)
+                label.mask = mask
+                let low = CGPoint(x:home.x,y:home.y+em*0.05)
+                guard live else {if !begun {label.position = low};continue}
+                func play(_ layer:CALayer,_ key:String,_ from:Any,_ to:Any,_ start:Double,_ length:Double,_ curve:CAMediaTimingFunction) {
+                    let move = CABasicAnimation(keyPath:key)
+                    move.fromValue = from;move.toValue = to;move.duration = max(0.01,length/rate);move.timingFunction = curve
+                    move.beginTime = clock+(start-now)/rate;move.fillMode = .backwards
+                    move.preferredFrameRateRange = Motion.fast
+                    layer.add(move,forKey:key)
                 }
-                marks.sort()
-                sweep.keyTimes = marks.map {NSNumber(value:($0-now)/(finish-now))}
-                sweep.values = marks.map(position)
-                sweep.duration = (finish-now)/spec.track.rate
-                mask.position.x = position(finish)
-                mask.add(sweep,forKey:"sing")
+                if !over {
+                    mask.position.x = near
+                    play(mask,"position.x",at(done),near,a,b-a,CAMediaTimingFunction(name:.linear))
+                }
+                // Each word lifts onto its line as it is sung.
+                if !begun {play(label,"position",NSValue(point:low),NSValue(point:home),a-0.06,min(0.6,max(0.34,b-a)),Motion.carry)}
             }
         }
+    }
+    private static func parts(_ s:NSString,_ row:NSRange)->[NSRange] {
+        var out = [NSRange](),start = row.location
+        let end = NSMaxRange(row)
+        while start<end {
+            let space = s.rangeOfCharacter(from:.whitespaces,range:NSRange(location:start,length:end-start))
+            let stop = space.location == NSNotFound ? end:space.location
+            if stop>start {out.append(NSRange(location:start,length:stop-start))}
+            start = stop+(space.location == NSNotFound ? 0:max(1,space.length))
+        }
+        return out
     }
 }
 struct KaraokeLine:View {

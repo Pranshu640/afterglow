@@ -20,7 +20,7 @@ struct WordStage:View {
     @Environment(\.accessibilityReduceMotion) private var reduced
     var body:some View {
         let track = p.track
-        let marker = PlaybackMarker(stamp:track.timestamp,elapsed:track.elapsed,rate:track.rate,playing:track.playing,delay:p.delay,version:p.scoreVersion,style:mode)
+        let marker = PlaybackMarker(stamp:track.timestamp,elapsed:track.elapsed,rate:track.rate,playing:track.playing,delay:p.delay,version:p.timingVersion,style:mode)
         let score = p.score
         GeometryReader { g in
             let w = g.size.width,h = g.size.height
@@ -31,7 +31,7 @@ struct WordStage:View {
                     let scene = SceneData(score:score,i:index,w:w,h:h,inks:inks,accent:Color(nsColor:inks[0]),reduced:reduced,holding:gap,speed:track.playing ? track.rate:0)
                     Group {
                             switch mode {
-                            case .rush,.lens,.poster,.video:
+                            case .rush,.lens,.poster,.video,.bloom:
                                 ZStack {
                                     if mode == .rush && !reduced {
                                         Trails(speed:scene.speed).opacity(gap ? 0.36:0.82)
@@ -123,17 +123,26 @@ private struct MessagesScene:View {
         .frame(width:data.w,height:data.h,alignment:.bottom)
     }
 }
+// Sets words in rows like text, so each one can move on its own.
+private struct Wrap:Layout {
+    let gap:CGFloat,leading:CGFloat
+    private func place(_ width:CGFloat,_ views:Subviews)->(size:CGSize,points:[CGPoint]) {
+        var points = [CGPoint](),x:CGFloat = 0,y:CGFloat = 0,row:CGFloat = 0,widest:CGFloat = 0
+        for v in views {
+            let s = v.sizeThatFits(.unspecified)
+            if x>0 && x+s.width>width {x = 0;y += row+leading;row = 0}
+            points.append(CGPoint(x:x,y:y));x += s.width;widest = max(widest,x);x += gap;row = max(row,s.height)
+        }
+        return (CGSize(width:widest,height:y+row),points)
+    }
+    func sizeThatFits(proposal:ProposedViewSize,subviews:Subviews,cache:inout ())->CGSize {place(proposal.width ?? .infinity,subviews).size}
+    func placeSubviews(in b:CGRect,proposal:ProposedViewSize,subviews:Subviews,cache:inout ()) {
+        for (v,p) in zip(subviews,place(b.width+1,subviews).points) {v.place(at:CGPoint(x:b.minX+p.x,y:b.minY+p.y),proposal:.unspecified)}
+    }
+}
 private struct Message:View {
     let data:SceneData
     let n:Int,age:Int
-    var words:Text {
-        let r = data.score.ranges[n]
-        let right = n%2 == 1
-        return r.reduce(Text("")) { text,k in
-            let ink = right ? Color.white:data.accent
-            return text+Text((k == r.lowerBound ? "":" ")+data.score.words[k].text).foregroundColor(ink.opacity(k<=data.i ? 1:0))
-        }
-    }
     var body:some View {
         let u:CGFloat = data.unit
         let right:Bool = n%2 == 1
@@ -141,14 +150,26 @@ private struct Message:View {
         let large:CGFloat = 32*u, small:CGFloat = 8*u
         let shape = UnevenRoundedRectangle(topLeadingRadius:large,bottomLeadingRadius:right ? large:small,bottomTrailingRadius:right ? small:large,topTrailingRadius:large,style:.continuous)
         let anchor:UnitPoint = right ? .bottomTrailing:.bottomLeading
-        words.contentTransition(.interpolate).font(.system(size:34*u,weight:.medium))
-            .lineLimit(2).minimumScaleFactor(0.62).fixedSize(horizontal:false,vertical:true)
-            .padding(.horizontal,26*u).padding(.vertical,15*u)
-            .background(fill,in:shape)
-            .frame(maxWidth:data.w*0.66,alignment:right ? .trailing:.leading)
-            .frame(maxWidth:.infinity,alignment:right ? .trailing:.leading)
-            .opacity(age>=4 ? 0:1-Double(age)*0.2)
-            .transition(.asymmetric(insertion:.scale(scale:0.5,anchor:anchor).combined(with:.opacity),removal:.opacity))
+        Wrap(gap:9*u,leading:2*u) {
+            ForEach(Array(data.score.ranges[n]),id:\.self) { k in
+                let said = k<=data.i,hot = k == data.i && !data.reduced
+                // Each word comes up from below and into focus, then settles.
+                Text(data.score.words[k].text).foregroundStyle(right ? Color.white:data.accent).lineLimit(1)
+                    .scaleEffect(hot ? 1.06:said || data.reduced ? 1:0.8,anchor:.bottomLeading)
+                    .offset(y:said || data.reduced ? 0:13*u)
+                    .blur(radius:said || data.reduced ? 0:5*u)
+                    .opacity(said ? 1:0)
+                    .animation(data.reduced ? nil:.spring(duration:0.34/max(slowest,data.speed == 0 ? 1:data.speed),bounce:0),value:data.i)
+            }
+        }
+        .font(.system(size:34*u,weight:.medium)).fixedSize(horizontal:false,vertical:true)
+        .padding(.horizontal,26*u).padding(.vertical,15*u)
+        .background(fill,in:shape)
+        .accessibilityElement(children:.combine)
+        .frame(maxWidth:data.w*0.66,alignment:right ? .trailing:.leading)
+        .frame(maxWidth:.infinity,alignment:right ? .trailing:.leading)
+        .opacity(age>=4 ? 0:1-Double(age)*0.2)
+        .transition(.asymmetric(insertion:.scale(scale:0.5,anchor:anchor).combined(with:.opacity),removal:.opacity))
     }
 }
 struct Spark:Shape {

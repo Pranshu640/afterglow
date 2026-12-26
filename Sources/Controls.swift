@@ -127,6 +127,13 @@ struct More: View {
                 Toggle("Online Lyrics for \(p.source)",isOn:Binding(get:{p.granted},set:{_ in p.toggleLyrics()}))
                 Button("Load Timed Lyrics…",action:p.file)
                 if p.imported {Button("Remove Imported Lyrics",action:p.clearFile)}
+                if Follower.supported {
+                    Toggle("Match Lyrics to the Singer",isOn:Binding(get:{p.follower.enabled},set:p.matchSinger))
+                    if p.follower.enabled && !p.lines.isEmpty {
+                        if !p.follower.status.isEmpty {Text(p.follower.status)}
+                        if p.follower.locked {Button("Listen Again to This Song",action:p.listenAgain)}
+                    }
+                }
                 if !p.lines.isEmpty {
                     Menu("Lyrics Timing · \(p.timing.label)") {
                         Text("For this song")

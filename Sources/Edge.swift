@@ -136,6 +136,7 @@ final class EdgeView:NSView {
                 slide.values = [-tail/2,length+tail/2,length+tail/2]
                 slide.keyTimes = [0,NSNumber(value:Double((length+tail)/loop)),1]
                 slide.duration = duration;slide.repeatCount = .infinity
+                slide.preferredFrameRateRange = CAFrameRateRange(minimum:30,maximum:60,preferred:60)
                 slide.beginTime = origin-duration*(1-Double(distance/loop)+Double(j)*0.5)
                 run.add(slide,forKey:"travel")
             }
@@ -175,7 +176,7 @@ final class EdgeView:NSView {
                     a.calculationMode = .cubic
                     a.duration = 120/tempo
                     a.timeOffset = a.duration*abs(pct-0.5)*1.72
-                    a.repeatCount = .infinity
+                    a.repeatCount = .infinity;a.preferredFrameRateRange = Motion.slow
                     bar.add(a,forKey:"pulse")
                 }
             }

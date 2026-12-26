@@ -110,7 +110,7 @@ struct TimedText:View {
                     }
                 }.scrollIndicators(.hidden).mask(fade)
                 .onAppear {active = current();DispatchQueue.main.async {follow(proxy,false)}}
-                .task(id:PlaybackMarker(stamp:p.track.timestamp,elapsed:p.track.elapsed,rate:p.track.rate,playing:p.track.playing,delay:p.delay,version:p.scoreVersion)) {
+                .task(id:PlaybackMarker(stamp:p.track.timestamp,elapsed:p.track.elapsed,rate:p.track.rate,playing:p.track.playing,delay:p.delay,version:p.timingVersion)) {
                     while !Task.isCancelled {
                         let position = p.track.position()+p.delay
                         let i = current()

@@ -30,7 +30,9 @@ extension App {
             if let view = find(main.contentView!) {
                 for (k,l) in view.labels {
                     guard let p = l.presentation() else {continue}
-                    path[k,default:[]].append((stamp,p.position.y/view.bounds.height,p.transform.m11,Double(p.opacity)))
+                    let stage = l.superlayer?.presentation(),middle = view.bounds.midY
+                    let y = (p.position.y-middle)*(stage?.transform.m11 ?? 1)+(stage?.position.y ?? middle)
+                    path[k,default:[]].append((stamp,y/view.bounds.height,p.transform.m11,Double(p.opacity)))
                 }
             }
             guard t>9 else {return}
@@ -47,7 +49,15 @@ extension App {
                 // Past full size and then back again is an overshoot.
                 if let over = run.firstIndex(where:{$0.s>1.01}),run[over...].contains(where:{abs($0.s-1)<0.005}) {overshoots += 1}
             }
-            print(mode.rawValue,"refresh",Int((1/refresh).rounded()),"Hz | missed",gaps.filter {$0>refresh*1.6}.count,"of",gaps.count,"| longest",String(format:"%.1f ms",gaps.last!*1000),"| words",seen,"dips",dips,"overshoots",overshoots)
+// Kinks: how abruptly speed changes between frames, and how much of the time nothing moves.
+            var kinks = 0,steps = 0,still = 0,frames = 0
+            for run in path.values where run.count>8 {
+                let v = zip(run.dropFirst(),run).map {($0.y-$1.y)/max(0.004,$0.t-$1.t)}
+                for (a,b) in zip(v.dropFirst(),v) {steps += 1;if abs(a-b)>0.6 {kinks += 1}}
+                for x in v {frames += 1;if abs(x)<0.0005 {still += 1}}
+            }
+            print("   speed jumps",kinks,"of",steps,"| standing still",frames == 0 ? 0:still*100/frames,"%")
+                        print(mode.rawValue,"refresh",Int((1/refresh).rounded()),"Hz | missed",gaps.filter {$0>refresh*1.6}.count,"of",gaps.count,"| longest",String(format:"%.1f ms",gaps.last!*1000),"| words",seen,"dips",dips,"overshoots",overshoots)
             fflush(stdout);NSApp.terminate(nil)
         }
         let link = main.contentView!.displayLink(target:probe,selector:#selector(Probe.step))

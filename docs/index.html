@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Afterglow · Free Mac player with animated lyrics and light from the cover</title>
-<meta name="description" content="Afterglow is a free, open source Mac player for whatever you already have on. Seven animated lyric styles, five cover effects and light taken from the artwork.">
+<meta name="description" content="Afterglow is a free, open source Mac player for whatever you already have on. Lyrics that follow the singer, eight animated styles, five cover effects and light taken from the artwork.">
 <meta name="theme-color" content="#0b0b0c">
 <meta property="og:title" content="Afterglow · Lights down, lyrics up">
 <meta property="og:description" content="A free, open source Mac player for whatever you already have on.">
@@ -54,17 +54,18 @@
 </section>
 
 <section class="dimmable" id="styles">
-  <div class="head"><h2>Seven ways to show a lyric</h2><p class="note" id="note"></p></div>
+  <div class="head"><h2>Eight ways to show a lyric</h2><p class="note" id="note"></p></div>
   <div class="tabs" role="tablist" aria-label="Lyric styles">
     <button role="tab" aria-controls="view" data-clip="rush" data-note="Words fly toward you and out past the bottom of the screen">Rush</button>
-    <button role="tab" aria-controls="view" data-clip="fisheye" data-note="The word being sung swells through a lens while its neighbors turn away">Fisheye</button>
-    <button role="tab" aria-controls="view" data-clip="poster" data-note="Up to four words at a time, set loud and slightly crooked">Poster</button>
+    <button role="tab" aria-controls="view" data-clip="fisheye" data-note="The lyrics swell through a lens while the lines around them turn away">Fisheye</button>
+    <button role="tab" aria-controls="view" data-clip="poster" data-note="A few words at a time, set loud and slightly crooked">Poster</button>
     <button role="tab" aria-controls="view" data-clip="constellation" data-note="Each word lights a star, and a line draws the path between them">Constellation</button>
     <button role="tab" aria-controls="view" data-clip="messages" data-note="The song arrives like a conversation, one bubble per line">Messages</button>
     <button role="tab" aria-controls="view" data-clip="video" data-note="Bold captions you can lift out and float over a music video">Video</button>
     <button role="tab" aria-controls="view" data-clip="flow" data-note="The full lyric beside the sleeve. Click a line to jump to it">Flow</button>
   </div>
   <div class="view" id="view" role="tabpanel"></div>
+  <p class="fine">Bloom is new in 2.0. Whole lines build across the screen, each word coming up into focus. Fisheye, Poster and Video now show several rows too.</p>
 </section>
 
 <section class="dimmable" id="covers">
@@ -95,7 +96,7 @@
   <dl>
     <div><dt>Light from the artwork</dt><dd>Color from the cover runs around your window, or your whole display.</dd></div>
     <div><dt>Lyrics over video</dt><dd>Float the words over a YouTube video. Clicks pass straight through.</dd></div>
-    <div><dt>Timing by ear</dt><dd>Nudge late words with <kbd>[</kbd> and <kbd>]</kbd>. Each song remembers its own.</dd></div>
+    <div><dt>Follows the singer</dt><dd>On macOS 26, Afterglow listens to the song on your Mac and moves each word to where it’s sung. It remembers for the next play.</dd></div>
     <div><dt>Your own lyrics</dt><dd>Open any timed LRC file, including word by word ones.</dd></div>
   </dl>
 </section>
@@ -108,7 +109,7 @@
     <p class="fine">macOS 15 or later, Apple silicon and Intel</p>
   </div>
   <div>
-    <details><summary>What leaves your Mac?</summary><p>If you turn on lyrics for a player, the title and artist go to LRCLIB to find them. For sharper covers the title, artist and album go to Apple’s catalog, and you can switch that off. Your audio is never sent anywhere.</p></details>
+    <details><summary>What leaves your Mac?</summary><p>If you turn on lyrics for a player, the title and artist go to LRCLIB to find them. For sharper covers the title, artist and album go to Apple’s catalog, and you can switch that off. Songs timed by hand come from an open database on GitHub, so GitHub can see which song’s file was fetched. To follow the singer, Afterglow listens to the player on your Mac. The sound is never saved or sent.</p></details>
     <details><summary>Which players work?</summary><p>Spotify, Apple Music, and anything playing in a browser tab that shows up in your Mac’s Now Playing.</p></details>
   </div>
 </section>

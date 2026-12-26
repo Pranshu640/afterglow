@@ -130,6 +130,8 @@ struct Line:Equatable {
 }
 struct Song: Decodable {
     var trackName:String, artistName:String, duration:Double?, syncedLyrics:String?, plainLyrics:String?, instrumental:Bool?
+    var timed:[Line]? = nil
+    private enum CodingKeys:String,CodingKey {case trackName,artistName,duration,syncedLyrics,plainLyrics,instrumental}
     static func normalized(_ s:String) -> String {
         s.folding(options:[.diacriticInsensitive,.caseInsensitive],locale:.current).filter { $0.isNumber || $0.isLetter }
     }
