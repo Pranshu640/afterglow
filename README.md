@@ -4,7 +4,7 @@ A free Mac player for whatever you already have on. Spotify, Apple Music or a br
 
 [**Download for Mac**](https://github.com/Pranshu640/afterglow/releases/latest/download/Afterglow.dmg) · [Releases](https://github.com/Pranshu640/afterglow/releases)
 
-[![Afterglow showing Dracula by Tame Impala word by word](docs/media/song.jpg)](https://pranshu640.github.io/afterglow/)
+[![Afterglow showing Dracula by Tame Impala word by word](docs/media/dracula.jpg)](https://pranshu640.github.io/afterglow/)
 
 Requires macOS 15 or later on Apple silicon or Intel. There is no account, trial or paid tier.
 
@@ -121,7 +121,6 @@ The media bridge includes [MediaRemote Adapter](https://github.com/ungive/mediar
 The code is under the [MIT license](LICENSE). Some bundled material has its own terms:
 
 - MediaRemote Adapter is under the BSD 3-Clause license in [Vendor/LICENSE](Vendor/LICENSE).
-- The website font, Archivo, is under the SIL Open Font License.
-- The website and trailer are screen recordings of the app playing "Dracula" and "Loser" by Tame Impala and "My Moon My Man" by FINNEAS. The songs and covers belong to their artists and are not covered by the MIT license.
+- The website and trailer are screen recordings of the app playing "Borderline", "Loser", "Dracula" and "The Less I Know The Better" by Tame Impala and "BIRDS OF A FEATHER" by Billie Eilish. The songs and covers belong to their artists and are not covered by the MIT license.
 
 Afterglow is an independent project and is not affiliated with Apple, Spotify or YouTube.
