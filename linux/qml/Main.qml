@@ -3,11 +3,13 @@ import QtQuick
 Window {
     id: root
     title: "Afterglow"
-    visible: true
     color: "black"
     flags: Qt.Window | Qt.FramelessWindowHint | Qt.WindowMinMaxButtonsHint | Qt.WindowCloseButtonHint
-    width: Math.min(1230, Screen.desktopAvailableWidth * 0.88, Screen.desktopAvailableHeight * 1.36)
-    height: width * 0.65
+    Component.onCompleted: { // set once, so a resize or full screen keeps the size it is given
+        width = Math.min(1230, Screen.desktopAvailableWidth * 0.88, Screen.desktopAvailableHeight * 1.36)
+        height = width * 0.65
+        visible = true
+    }
     minimumWidth: 820; minimumHeight: 510
     onClosing: app.Quit()
     function toggleMaximized() { if (visibility === Window.Maximized || visibility === Window.FullScreen) showNormal(); else showMaximized() }
