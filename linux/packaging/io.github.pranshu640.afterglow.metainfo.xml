@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.pranshu640.afterglow</id>
+  <name>Afterglow</name>
+  <summary>Lyrics, light and the cover for whatever you already have on</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="io.github.pranshu640"><name>Pranshu Bansal</name></developer>
+  <description>
+    <p>Spotify, VLC or a browser tab keeps playing the sound. Afterglow follows it and puts the cover, the light and the lyrics on your screen, word by word.</p>
+    <p>It has eight lyric styles, edge lighting in the colors of the cover, a floating player and an overlay that puts the words over a video. There is no account and no paid tier.</p>
+  </description>
+  <launchable type="desktop-id">io.github.pranshu640.afterglow.desktop</launchable>
+  <url type="homepage">https://pranshu640.github.io/afterglow/</url>
+  <url type="bugtracker">https://github.com/Pranshu640/afterglow/issues</url>
+  <content_rating type="oars-1.1"/>
+  <releases><release version="2.1" date="2026-12-27"/></releases>
+</component>

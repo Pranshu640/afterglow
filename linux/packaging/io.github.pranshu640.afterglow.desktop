@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Afterglow
+GenericName=Now Playing
+Comment=Lyrics, light and the cover for whatever you already have on
+Exec=afterglow
+Icon=io.github.pranshu640.afterglow
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+Keywords=music;lyrics;karaoke;mpris;spotify;
+StartupWMClass=afterglow
