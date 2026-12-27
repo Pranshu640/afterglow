@@ -67,7 +67,7 @@ Item {
             color: Qt.rgba(1, 1, 1, 0.82)
             font { family: "Inter Display"; pixelSize: 53 * stage.s; weight: Font.Medium }
             property var time: new Date()
-            text: Qt.formatTime(time, Qt.locale().timeFormat(Locale.ShortFormat))
+            text: Qt.formatTime(time, Qt.locale().timeFormat(Locale.ShortFormat).replace(/[:.]ss?/, ""))
             Timer { interval: 5000; repeat: true; running: parent.visible; triggeredOnStart: true; onTriggered: parent.time = new Date() }
         }
     }

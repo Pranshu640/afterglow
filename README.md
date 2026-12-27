@@ -117,7 +117,7 @@ Click the artwork to move between the immersive and compact views. The expanded 
 
 ## Build it yourself
 
-The two apps share one repository. The Mac app is Swift, in `Sources`. The Linux app is C++ and Qt, in `linux`, with its own port of the lyric timing rules, tested on the same cases. `VERSION` and `Info.plist` hold the version. GitHub builds both on every push. The Linux download is built there, and the Mac download is signed and notarized with `release.sh` on a Mac.
+The two apps share one repository. The Mac app is Swift, in `Sources`. The Linux app is C++ and Qt, in `linux`, with its own port of the lyric timing rules, tested on the same cases. `VERSION` holds the Linux version and `Info.plist` the Mac one. GitHub builds both on every push. A version tag prepares a draft release with the Linux download built there. The Mac download is signed and notarized with `release.sh` on a Mac.
 
 For Linux, see [linux/README.md](linux/README.md).
 
