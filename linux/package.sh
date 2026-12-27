@@ -39,7 +39,7 @@ find "$DIR/usr/qml" -name '*.qmltypes' -delete
 printf '[Paths]\nPrefix = ..\nPlugins = plugins\nQmlImports = qml\n' > "$DIR/usr/bin/qt.conf"
 
 # Libraries that belong to the system: the C library, graphics drivers, and what has to match them.
-SKIP='^(ld-linux.*|libc|libm|libdl|librt|libpthread|libresolv|libutil|libstdc\+\+|libgcc_s|libGL|libEGL|libGLX|libOpenGL|libGLdispatch|libdrm|libgbm|libX11|libX11-xcb|libxcb|libxcb-dri[23]|libxcb-glx|libwayland-client|libfontconfig|libfreetype|libexpat|libz|libuuid|libasound|libcom_err|libgpg-error)\.so'
+SKIP='^(ld-linux.*|libc|libm|libdl|librt|libpthread|libresolv|libutil|libstdc\+\+|libgcc_s|libGL|libEGL|libGLX|libOpenGL|libGLdispatch|libdrm|libgbm|libX11|libX11-xcb|libxcb|libxcb-dri[23]|libxcb-glx|libwayland-client|libfontconfig|libfreetype|libexpat|libz|libuuid|libasound)\.so'
 mkdir -p "$DIR/usr/lib"
 copy() { # everything a file links to that the system may not have
   LD_LIBRARY_PATH="$QTLIB:${LD_LIBRARY_PATH:-}" ldd "$1" | awk '$3 ~ /^\// {print $1, $3}' | while read -r name path; do
