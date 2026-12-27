@@ -75,6 +75,25 @@ jobs:
           sudo apt-get install -y -q ninja-build libpulse-dev libxcb1-dev qt6-base-dev qt6-declarative-dev qt6-shadertools-dev qt6-svg-dev libgl-dev
           cmake -S linux -B build/linux -G Ninja && cmake --build build/linux && ctest --test-dir build/linux --output-on-failure
 
+  online:
+    name: Lyrics and cover lookup
+    runs-on: ubuntu-24.04
+    continue-on-error: true # other people's servers
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ninja-build libpulse-dev libxcb1-dev qt6-base-dev qt6-declarative-dev qt6-shadertools-dev qt6-svg-dev libgl-dev jq
+          cmake -S linux -B build/linux -G Ninja -DAFTERGLOW_QA=ON && cmake --build build/linux --target lookup
+      - run: |
+          look() {
+            curl -fsSL "$(curl -fsSG https://itunes.apple.com/search --data-urlencode "term=$1 $2" -d entity=song -d limit=1 -d country=US | jq -r '.results[0].artworkUrl100')" -o small.jpg
+            build/linux/lookup "$1" "$2" "$3" "$4" small.jpg
+          }
+          look "Borderline" "Tame Impala" "The Slow Rush" 237
+          look "BIRDS OF A FEATHER" "Billie Eilish" "HIT ME HARD AND SOFT" 210
+          build/linux/lookup "Dracula" "Tame Impala" "Deadbeat" 205
+
   mac:
     name: Mac app
     runs-on: macos-26
