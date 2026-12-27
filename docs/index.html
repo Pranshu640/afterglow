@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Afterglow · Free Mac player with animated lyrics and light from the cover</title>
-<meta name="description" content="Afterglow is a free, open source Mac player for whatever you already have on. Lyrics that follow the singer, eight animated styles, five cover effects and light taken from the artwork.">
+<title>Afterglow · Free Mac and Linux player with animated lyrics and light from the cover</title>
+<meta name="description" content="Afterglow is a free, open source player for Mac and Linux, for whatever you already have on. Eight animated lyric styles, five cover effects and light taken from the artwork.">
 <meta name="theme-color" content="#0b0b0c">
 <meta property="og:title" content="Afterglow · Lights down, lyrics up">
-<meta property="og:description" content="A free, open source Mac player for whatever you already have on.">
+<meta property="og:description" content="A free, open source player for Mac and Linux, for whatever you already have on.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://pranshu640.github.io/afterglow/">
 <meta property="og:image" content="https://pranshu640.github.io/afterglow/media/og.jpg">
@@ -24,7 +24,7 @@
     <a href="#free">Questions</a>
     <a href="https://github.com/Pranshu640/afterglow">GitHub</a>
   </nav>
-  <a class="button small" href="https://github.com/Pranshu640/afterglow/releases/latest/download/Afterglow.dmg">Download</a>
+  <a class="button small" href="https://github.com/Pranshu640/afterglow/releases/latest/download/Afterglow.dmg" data-get="short">Download</a>
 </header>
 
 <main id="top">
@@ -32,9 +32,10 @@
   <div class="top dimmable">
     <h1>Lights down, lyrics&nbsp;up</h1>
     <div>
-      <p>A free Mac player that turns whatever you have on, in Spotify, Apple Music or a browser tab, into something worth watching.</p>
+      <p>A free player for Mac and Linux that turns whatever you have on, in Spotify, Apple Music or a browser tab, into something worth watching.</p>
       <div class="actions">
-        <a class="button" href="https://github.com/Pranshu640/afterglow/releases/latest/download/Afterglow.dmg">Download for Mac</a>
+        <a class="button" href="https://github.com/Pranshu640/afterglow/releases/latest/download/Afterglow.dmg" data-get>Download for Mac</a>
+        <a class="quiet" href="https://github.com/Pranshu640/afterglow/releases/latest/download/Afterglow-x86_64.AppImage" data-other>Get it for Linux</a>
         <button class="quiet" type="button" data-trailer>Watch the trailer</button>
       </div>
     </div>
@@ -87,7 +88,7 @@
 <section class="split dimmable">
   <div>
     <h2>Shrinks out of the&nbsp;way</h2>
-    <p>The mini player floats over everything while you work. Press <kbd>⌘2</kbd> to switch.</p>
+    <p>The mini player floats over everything while you work. Press <kbd>⌘2</kbd>, or <kbd>Ctrl 2</kbd> on Linux, to switch.</p>
   </div>
   <video id="mini" src="media/mini.mp4" width="712" height="256" muted loop playsinline preload="none" aria-label="The floating mini player"></video>
 </section>
@@ -96,7 +97,7 @@
   <dl>
     <div><dt>Light from the artwork</dt><dd>Color from the cover runs around your window, or your whole display.</dd></div>
     <div><dt>Lyrics over video</dt><dd>Float the words over a YouTube video. Clicks pass straight through.</dd></div>
-    <div><dt>Follows the singer</dt><dd>On macOS 26, Afterglow listens to the song on your Mac and moves each word to where it’s sung. It remembers for the next play.</dd></div>
+    <div><dt>Follows the singer</dt><dd>On a Mac with macOS 26, Afterglow listens to the song and moves each word to where it’s sung. It remembers for the next play.</dd></div>
     <div><dt>Your own lyrics</dt><dd>Open any timed LRC file, including word by word ones.</dd></div>
   </dl>
 </section>
@@ -105,12 +106,17 @@
   <div>
     <h2>Free, and open&nbsp;source</h2>
     <p>Apps like this tend to cost five or ten dollars. I wasn’t going to pay that, so you don’t have to. There’s no trial and no account.</p>
-    <a class="button" href="https://github.com/Pranshu640/afterglow/releases/latest/download/Afterglow.dmg">Download for Mac</a>
-    <p class="fine">macOS 15 or later, Apple silicon and Intel</p>
+    <div class="actions">
+      <a class="button" href="https://github.com/Pranshu640/afterglow/releases/latest/download/Afterglow.dmg">Download for Mac</a>
+      <a class="button" href="https://github.com/Pranshu640/afterglow/releases/latest/download/Afterglow-x86_64.AppImage">Download for Linux</a>
+    </div>
+    <p class="fine">macOS 15 or later, Apple silicon and Intel. Linux on 64-bit Intel or AMD: Ubuntu 22.04, Debian 12 or later, current Fedora, Arch and openSUSE Tumbleweed.</p>
   </div>
   <div>
-    <details><summary>What leaves your Mac?</summary><p>If you turn on lyrics for a player, the title and artist go to LRCLIB to find them. For sharper covers the title, artist and album go to Apple’s catalog, and you can switch that off. Songs timed by hand come from an open database on GitHub, so GitHub can see which song’s file was fetched. To follow the singer, Afterglow listens to the player on your Mac. The sound is never saved or sent.</p></details>
-    <details><summary>Which players work?</summary><p>Spotify, Apple Music, and anything playing in a browser tab that shows up in your Mac’s Now Playing.</p></details>
+    <details><summary>What leaves your computer?</summary><p>If you turn on lyrics for a player, the title and artist go to LRCLIB to find them. For sharper covers the title, artist and album go to Apple’s catalog, and you can switch that off. Songs timed by hand come from an open database on GitHub, so GitHub can see which song’s file was fetched. To follow the singer or the beat, Afterglow listens to the player on your computer. The sound is never saved or sent.</p></details>
+    <details><summary>Which players work?</summary><p>Spotify, Apple Music, and anything playing in a browser tab that shows up in your Mac’s Now Playing. On Linux, any player with MPRIS media controls, which includes Spotify, VLC, Firefox and Chromium browsers.</p></details>
+    <details><summary>Is the Linux version the same?</summary><p>Nearly. It has the eight styles, the cover effects, the light, the mini player and lyrics over video. It can’t match the lyrics to the singer yet, so words keep the times they came with, and you can shift them with [ and ]. The recordings on this page are from the Mac app.</p></details>
+    <details><summary>How do I open the Linux download?</summary><p>Allow the AppImage to run in its Properties, then open it. If your system can’t start AppImages, the releases page has the same app as a .tar.gz.</p></details>
   </div>
 </section>
 </main>

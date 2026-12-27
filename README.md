@@ -1,18 +1,48 @@
 # Afterglow
 
-A free Mac player for whatever you already have on. Spotify, Apple Music or a browser tab keeps playing the sound, and Afterglow puts the cover, the light and the lyrics on your screen.
+A free player for Mac and Linux, for whatever you already have on. Spotify, Apple Music or a browser tab keeps playing the sound, and Afterglow puts the cover, the light and the lyrics on your screen.
 
-[**Download for Mac**](https://github.com/Pranshu640/afterglow/releases/latest/download/Afterglow.dmg) · [Releases](https://github.com/Pranshu640/afterglow/releases)
+[**Download for Mac**](https://github.com/Pranshu640/afterglow/releases/latest/download/Afterglow.dmg) · [**Download for Linux**](https://github.com/Pranshu640/afterglow/releases/latest/download/Afterglow-x86_64.AppImage) · [Releases](https://github.com/Pranshu640/afterglow/releases)
 
 [![Afterglow showing Dracula by Tame Impala word by word](docs/media/dracula.jpg)](https://pranshu640.github.io/afterglow/)
 
-Requires macOS 15 or later on Apple silicon or Intel. There is no account, trial or paid tier.
+| | Mac | Linux |
+| --- | --- | --- |
+| Needs | macOS 15 or later, Apple silicon or Intel | 64-bit Intel or AMD, with glibc 2.35 or later: Ubuntu 22.04, Debian 12, Fedora 36 and later, Arch, openSUSE Tumbleweed |
+| Download | Disk image, signed and notarized by Apple | AppImage, or a `.tar.gz` with the same files |
+| Follows | The Now Playing session macOS selects | Players that offer MPRIS media controls, such as Spotify, VLC, Firefox and Chromium browsers |
+| Match lyrics to the singer | macOS 26 or later | Not yet. Lyrics keep the times they came with |
+| Controls on the lock screen | Optional | No. Most desktops show their own |
+| Everything else | Eight lyric styles, cover effects, edge lighting, floating player, lyrics over video | The same |
 
-The app is signed and notarized by Apple.
+There is no account, trial or paid tier. The Linux app is new in 2.1, and is a native Qt app rather than the Mac app in a wrapper.
 
-Afterglow is a controller for the active Now Playing session. It follows the session macOS selects when you switch apps or browser tabs.
+## On Linux
 
-## Getting started
+1. Download the AppImage, allow it to run (**Properties → Executable as Program**, or `chmod +x Afterglow-x86_64.AppImage`) and open it. If your system can’t start AppImages, run it with `--appimage-extract-and-run`, or unpack the `.tar.gz` and open `AppRun`.
+2. Play something. Afterglow follows the player that is playing. To stay with one, choose it under **… → Players**.
+3. Click the speech bubble, then **Enable Lyrics**. The style menu, the grid icon and the lightbulb work as described below.
+
+The floating player, the lyrics over video and the glow around the display have to stay above other windows. Wayland does not let an ordinary window do that, so those three draw through XWayland, which GNOME, KDE Plasma and most other Wayland desktops include. On X11 they need a compositor, which nearly every desktop has on.
+
+| Key | Action |
+| --- | --- |
+| F11 or Ctrl–F | Toggle full screen |
+| Ctrl–E | Expand or collapse the cover |
+| Ctrl–2 | Floating player |
+| Ctrl–L / Ctrl–J | Lyrics / Playing Next |
+| Space | Play or pause |
+| `]` / `[` | Show lyrics 0.1 seconds later / earlier |
+| Ctrl–0 | Reset this song to its original timing |
+| Left / Right | Seek ten seconds |
+| Ctrl–O | Open a timed lyrics file |
+| Ctrl–Q | Quit |
+
+Settings are in `~/.config/afterglow`, and found lyrics are kept in `~/.cache/afterglow`. **Live rhythm** and the volume slider use PulseAudio or PipeWire’s version of it. Building and testing the Linux app is covered in [linux/README.md](linux/README.md).
+
+The rest of this page describes the Mac app. Styles, effects, timing and lookups behave the same on Linux unless it says otherwise.
+
+## Getting started on a Mac
 
 1. Open Afterglow. Start a track in Music, Spotify or YouTube Music, or play a video in your browser. **Players** in the Mac menu bar opens those services. Spotify opens in the browser if the desktop app is missing.
 2. Choose the speech bubble, then click **Enable Lyrics** for the current source, or use **Open LRC** to load a UTF-8 timed text file. With timed lyrics, open the style menu at the upper right to switch between eight views. In Flow, click a line to seek. Scroll to read ahead. Automatic following resumes after four seconds. Use **… → Lyrics Timing** to adjust timing.
@@ -87,7 +117,11 @@ Click the artwork to move between the immersive and compact views. The expanded 
 
 ## Build it yourself
 
-You need the Xcode command line tools. Afterglow is built with the macOS 27 version. Nothing else is downloaded.
+The two apps share one repository. The Mac app is Swift, in `Sources`. The Linux app is C++ and Qt, in `linux`, with its own port of the lyric timing rules, tested on the same cases. `VERSION` and `Info.plist` hold the version. GitHub builds both on every push. The Linux download is built there, and the Mac download is signed and notarized with `release.sh` on a Mac.
+
+For Linux, see [linux/README.md](linux/README.md).
+
+For the Mac app you need the Xcode command line tools. Afterglow is built with the macOS 27 version. Nothing else is downloaded.
 
 ```bash
 ./build.sh
@@ -127,7 +161,8 @@ The media bridge includes [MediaRemote Adapter](https://github.com/ungive/mediar
 
 The code is under the [MIT license](LICENSE). Some bundled material has its own terms:
 
+- The Linux app includes the Inter and Source Serif 4 typefaces under the SIL Open Font License and Phosphor icons under the MIT license, all in `linux/assets`. Its download also carries [Qt](https://www.qt.io) under the LGPL version 3, as separate libraries you can replace.
 - MediaRemote Adapter is under the BSD 3-Clause license in [Vendor/LICENSE](Vendor/LICENSE).
 - The website and trailer are screen recordings of the app playing "Borderline", "Loser", "Dracula" and "The Less I Know The Better" by Tame Impala and "BIRDS OF A FEATHER" by Billie Eilish. The songs and covers belong to their artists and are not covered by the MIT license.
 
-Afterglow is an independent project and is not affiliated with Apple, Spotify or YouTube.
+Afterglow is an independent project and is not affiliated with Apple, Spotify, YouTube or The Qt Company.

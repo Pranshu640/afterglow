@@ -126,3 +126,11 @@ $$('#effects button').forEach(b => b.onclick = () => {
 const trailer = $('#trailer'), film = $('video', trailer)
 $('[data-trailer]').onclick = () => { trailer.showModal(); film.play().catch(() => {}) }
 trailer.onclose = () => film.pause()
+
+// Offer the right download first
+if (/Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent)) {
+  const [main, other] = [$('[data-get]:not([data-get=short])'), $('[data-other]')], mac = main.href
+  $$('[data-get]').forEach(a => { a.href = other.href })
+  other.href = mac
+  main.textContent = 'Download for Linux'; other.textContent = 'Get it for Mac'
+}
