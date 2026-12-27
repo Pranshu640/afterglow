@@ -19,11 +19,13 @@ case "$1" in
     sudo -u builder makepkg -si --noconfirm --noprogressbar 2>&1 | grep -vE '^\(|^\[[0-9]+/[0-9]+\] (Building|Automatic|Generating|Running)'
     echo "== Installed"; pacman -Q afterglow-player-git; pacman -Ql afterglow-player-git | grep -v '/$'
     echo "== namcap"; namcap PKGBUILD; namcap afterglow-player-git-2*.pkg.tar.zst
-    ls -la; install -Dm644 afterglow-player-git-2*.pkg.tar.zst -t /w/arch/ ;;
+    ls -la
+    install -Dm644 afterglow-player-git-2*.pkg.tar.zst -t /w/arch/
+    (cd /w/arch && sha256sum ./*.pkg.tar.zst) ;;
   fresh)
     pacman -Sy --noconfirm --quiet archlinux-keyring >/dev/null; pacman -Su --noconfirm --quiet >/dev/null
     pacman -U --noconfirm --noprogressbar arch/*.pkg.tar.zst 2>&1 | grep -E '^Packages|installing afterglow|error|warning' || true
-    pacman -Q qt6-shadertools 2>&1 || true
+    pacman -Q afterglow-player-git; pacman -Qo /usr/lib/qt6/plugins/platforms/*wayland* || true
     echo "== Missing libraries"; ldd /usr/bin/afterglow | grep 'not found' && exit 1 || echo none
     pacman -S --noconfirm --quiet xorg-server-xvfb python-dbus python-gobject imagemagick desktop-file-utils >/dev/null
     desktop-file-validate /usr/share/applications/io.github.pranshu640.afterglow.desktop

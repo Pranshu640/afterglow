@@ -7,10 +7,11 @@ pkgdesc="Animated lyrics, cover art and light for whatever is already playing"
 arch=('x86_64')
 url="https://github.com/Pranshu640/afterglow"
 license=('MIT' 'OFL-1.1')
-depends=('gcc-libs' 'glibc' 'hicolor-icon-theme' 'libpulse' 'libxcb' 'qt6-base' 'qt6-declarative' 'qt6-svg' 'qt6-wayland')
+depends=('glibc' 'hicolor-icon-theme' 'libgcc' 'libpulse' 'libstdc++' 'libxcb' 'qt6-base' 'qt6-declarative' 'qt6-svg' 'qt6-wayland')
 makedepends=('cmake' 'git' 'ninja' 'qt6-shadertools')
 provides=('afterglow-player')
 conflicts=('afterglow-player')
+options=('!debug')
 source=("afterglow::git+$url.git#branch=linux")
 sha256sums=('SKIP')
 
@@ -22,8 +23,7 @@ pkgver() {
 build() {
   cmake -S afterglow/linux -B build -G Ninja \
     -DCMAKE_BUILD_TYPE=None \
-    -DCMAKE_INSTALL_PREFIX=/usr \
-    -Wno-dev
+    -DCMAKE_INSTALL_PREFIX=/usr
   cmake --build build
 }
 
