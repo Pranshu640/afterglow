@@ -17,7 +17,7 @@ sleep 2
 dbus-run-session -- bash -c '
   python3 linux/tests/player.py & P=$!
   sleep 1
-  app/Afterglow-x86_64.AppImage --lyrics >shot/log.txt 2>&1 & A=$!
+  ${AFTERGLOW:-app/Afterglow-x86_64.AppImage} --lyrics >shot/log.txt 2>&1 & A=$!
   sleep 12
   import -window root shot/window.png || true
   python3 linux/tests/player.py --heard || { echo "The player heard nothing"; cat shot/log.txt; exit 1; }

@@ -17,6 +17,8 @@ build/linux/afterglow
 
 `linux/package.sh` also bundles Qt and packs `build/Afterglow-x86_64.tar.gz`. With `APPIMAGETOOL` set to a copy of [appimagetool](https://github.com/AppImage/appimagetool) it makes the AppImage too. The result needs the same C library as the system it was built on, or a newer one, so the release is built on Ubuntu 22.04 by [the workflow](../.github/workflows/build.yml).
 
+On Arch, [`packaging/arch/PKGBUILD`](packaging/arch/PKGBUILD) builds and installs it as a package with `makepkg -si`.
+
 ## What it can be told
 
 | Command | What it does |

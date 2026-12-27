@@ -75,6 +75,24 @@ jobs:
           sudo apt-get install -y -q ninja-build libpulse-dev libxcb1-dev qt6-base-dev qt6-declarative-dev qt6-shadertools-dev qt6-svg-dev libgl-dev
           cmake -S linux -B build/linux -G Ninja && cmake --build build/linux && ctest --test-dir build/linux --output-on-failure
 
+  arch:
+    name: Arch package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - name: Build and install it with makepkg
+        run: docker run --rm -v "$PWD:/w" -w /w -e AFTERGLOW_SOURCE archlinux:base-devel bash linux/tests/arch.sh build
+        env:
+          AFTERGLOW_SOURCE: ${{ github.server_url }}/${{ github.repository }}.git#commit=${{ github.sha }}
+      - name: Install and start it on a clean system
+        run: docker run --rm -v "$PWD:/w" -w /w archlinux:latest bash linux/tests/arch.sh fresh
+      - uses: actions/upload-artifact@v7
+        with:
+          path: arch/*.pkg.tar.zst
+          archive: false
+          if-no-files-found: error
+
   online:
     name: Lyrics and cover lookup
     runs-on: ubuntu-24.04

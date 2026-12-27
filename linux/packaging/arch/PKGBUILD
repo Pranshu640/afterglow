@@ -1,0 +1,40 @@
+# Maintainer: Pranshu Bansal <https://github.com/Pranshu640>
+
+pkgname=afterglow-player-git
+pkgver=2.1.r0.g0000000
+pkgrel=1
+pkgdesc="Animated lyrics, cover art and light for whatever is already playing"
+arch=('x86_64')
+url="https://github.com/Pranshu640/afterglow"
+license=('MIT' 'OFL-1.1')
+depends=('glibc' 'hicolor-icon-theme' 'libgcc' 'libpulse' 'libstdc++' 'libxcb' 'qt6-base' 'qt6-declarative' 'qt6-svg' 'qt6-wayland')
+makedepends=('cmake' 'git' 'ninja' 'qt6-shadertools')
+provides=('afterglow-player')
+conflicts=('afterglow-player')
+options=('!debug')
+source=("afterglow::git+$url.git#branch=linux")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd afterglow
+  printf '%s.r%s.g%s' "$(head -n1 VERSION)" "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+}
+
+build() {
+  cmake -S afterglow/linux -B build -G Ninja \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build build
+}
+
+check() {
+  ctest --test-dir build --output-on-failure
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 afterglow/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 afterglow/linux/assets/fonts/Inter-LICENSE.txt "$pkgdir/usr/share/licenses/$pkgname/Inter-LICENSE.txt"
+  install -Dm644 afterglow/linux/assets/fonts/SourceSerif-LICENSE.md "$pkgdir/usr/share/licenses/$pkgname/SourceSerif-LICENSE.md"
+  install -Dm644 afterglow/linux/assets/icons/LICENSE "$pkgdir/usr/share/licenses/$pkgname/Phosphor-LICENSE.txt"
+}
