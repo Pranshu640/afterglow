@@ -170,11 +170,23 @@ void App::show(const QString& role) {
     connect(p->mood, &Mood::changed, this, &App::updateRim);
 }
 
+#ifdef AFTERGLOW_QA
+QString App::State() {
+    auto* p = Player::get();
+    const int i = p->score.cursor(p->track.position() + p->delay());
+    return QString("{\"at\":%1,\"position\":%2,\"playing\":%3,\"title\":\"%4\",\"source\":\"%5\",\"lyrics\":\"%6\",\"word\":%7,\"bpm\":%8,\"tempo\":\"%9\",\"volume\":%10,\"matched\":%11,\"follow\":\"%12\"}")
+        .arg(wallClock(), 0, 'f', 4).arg(p->track.position(), 0, 'f', 4).arg(p->playing() ? "true" : "false", p->track.title, p->source(), p->lyrics())
+        .arg(i).arg(p->rhythm->bpm()).arg(p->rhythm->origin()).arg(p->sound()->volume()).arg(p->matched() ? "true" : "false", p->followStatus());
+}
+#endif
+
 int main(int argc, char** argv) {
     QCoreApplication::setApplicationName("afterglow");
     QCoreApplication::setApplicationVersion(AFTERGLOW_VERSION);
     QGuiApplication::setApplicationDisplayName("Afterglow");
     QGuiApplication::setDesktopFileName(App::name);
+    // Asking for the version shouldn't need a display.
+    if (argc == 2 && (!qstrcmp(argv[1], "--version") || !qstrcmp(argv[1], "-v"))) { puts("Afterglow " AFTERGLOW_VERSION); return 0; }
     QQuickWindow::setDefaultAlphaBuffer(true);
     QApplication application(argc, argv);
     application.setQuitOnLastWindowClosed(false);

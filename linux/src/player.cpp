@@ -85,7 +85,7 @@ void Player::accept(const Track& incoming) {
     // apart. Ease into those so the lyrics don't twitch, and follow real jumps.
     const double gap = fresh.position(here) - track.position(here);
     const bool same = !changed && fresh.playing && track.playing && fresh.rate == track.rate;
-    if (same && std::abs(gap) < 0.35) { fresh.elapsed = track.position(here) + gap * 0.2; fresh.stamp = here; }
+    if (same && !fresh.sure && std::abs(gap) < 0.35) { fresh.elapsed = track.position(here) + gap * 0.2; fresh.stamp = here; }
     const bool jumped = changed || !same || std::abs(gap) >= 0.35;
     auto visible = [](const Track& t) { return std::tuple(t.id(), t.album, t.art, t.playing, t.duration, t.canNext, t.canPrevious, t.canSeek, t.canPause, t.canRaise, t.shuffle, t.loop); };
     const bool shown = visible(fresh) != visible(track);

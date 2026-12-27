@@ -15,6 +15,7 @@ struct Track {
     double duration = 0, elapsed = 0, stamp = 0, rate = 0;
     std::optional<double> bpm;
     bool playing = false, canNext = false, canPrevious = false, canSeek = false, canPlay = false, canPause = false, canRaise = false;
+    bool sure = false;            // this position was measured, not reported in passing
     std::optional<bool> shuffle;
     std::optional<int> loop;      // 0 off, 1 this song, 2 everything
     QString id() const { return player + QChar(0x1F) + title + QChar(0x1F) + artist; }

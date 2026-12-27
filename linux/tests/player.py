@@ -55,6 +55,11 @@ class Player(dbus.service.Object):
         self.at, self.since = max(0.0, to), time.time()
         if playing is not None: self.playing = playing
 
+    @dbus.service.method("test.Truth", out_signature="ddb")
+    def Truth(self):
+        now = time.time()
+        return now, self.at + (now - self.since if self.playing else 0), self.playing
+
     @dbus.service.method(PLAYER)
     def PlayPause(self):
         self.log.write("PlayPause\n")

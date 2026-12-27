@@ -26,6 +26,9 @@ public slots:
     Q_SCRIPTABLE void Mini();
     Q_SCRIPTABLE void Overlay();
     Q_SCRIPTABLE void Quit();
+#ifdef AFTERGLOW_QA
+    Q_SCRIPTABLE QString State();                  // what it believes, for tests
+#endif
     void tellMain(const QString& method);           // from a helper
     void updateRim();
 signals:

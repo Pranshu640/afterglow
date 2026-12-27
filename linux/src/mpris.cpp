@@ -161,7 +161,12 @@ void Mpris::properties(const QDBusMessage& message) {
         pick();
         if (service == now && was) emitCurrent();
         // The place isn't part of these messages, so ask for it.
-        if (service == now && (values.contains("Metadata") || values.contains("PlaybackStatus") || values.contains("Rate"))) poll();
+        if (service == now && (values.contains("Metadata") || values.contains("PlaybackStatus") || values.contains("Rate"))) {
+            lastReport = -1;
+            stuck = 0;
+            if (s.coarse) since = 100;
+            poll();
+        }
     }
     emit sourcesChanged();
 }
@@ -192,7 +197,7 @@ void Mpris::pick() {
     if (best == now && !best.isEmpty()) return;
     now = best;
     lastReport = -1;
-    whole = stuck = 0;
+    stuck = since = 0;
     edge.stop();
     emitCurrent();
     if (!now.isEmpty()) poll();
@@ -226,21 +231,36 @@ void Mpris::located(const QString& service, double position, double sent, double
     }
     const bool same = position == lastReport, rounded = std::abs(position - std::round(position)) < 1e-6;
     if (edge.isActive()) {
-        // The second just turned over, so this one is exact.
-        if (!same && lastReport >= 0) { edge.stop(); s.track.elapsed = position; s.track.stamp = at; lastReport = position; emitCurrent(); }
-        else if (got > edgeUntil) edge.stop();
-        else lastReport = position;
+        if (!rounded) { edge.stop(); s.coarse = false; }
+        else if (!same && lastReport >= 0) {
+            // The second just turned over, so this one is exact.
+            edge.stop();
+            s.coarse = true;
+            since = 0;
+            s.track.elapsed = position;
+            s.track.stamp = at;
+            lastReport = position;
+            s.track.sure = true;
+            emitCurrent();
+            s.track.sure = false;
+            return;
+        } else {
+            lastReport = position;
+            if (got > edgeUntil) edge.stop();
+            return;
+        }
+    }
+    if (rounded && (position > 0 || s.coarse)) {
+        // Only whole seconds. The middle of that second is the best guess until the next one starts.
+        const double off = position + 0.5 - s.track.position(at);
+        const bool lost = std::abs(off) > 0.62;
+        if (lost) { s.track.elapsed = position + 0.5; s.track.stamp = at; emitCurrent(); }
+        if (lost || !s.coarse || ++since > 20) { lastReport = position; edgeUntil = got + 1.3; edge.start(); }
         return;
     }
     // A player that never moves its position leaves the clock to us.
     if (same) { if (++stuck >= 2) return; } else stuck = 0;
-    whole = rounded && position > 0 ? whole + 1 : 0;
     lastReport = position;
-    if (whole >= 3) {
-        const double off = position - s.track.position(at);
-        if (std::abs(off + 0.5) > 0.6 || whole % 20 == 3) { edgeUntil = got + 1.3; edge.start(); }
-        return;
-    }
     s.track.elapsed = position;
     s.track.stamp = at;
     emitCurrent();

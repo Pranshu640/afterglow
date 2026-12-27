@@ -14,7 +14,7 @@ class Mpris : public QObject {
     Q_OBJECT
 public:
     explicit Mpris(QObject* parent = nullptr);
-    struct Source { QString service, owner, key, name, entry, trackId; Track track; quint64 played = 0; uint pid = 0; bool ready = false, hasList = false; };
+    struct Source { QString service, owner, key, name, entry, trackId; Track track; quint64 played = 0; uint pid = 0; bool ready = false, hasList = false, coarse = false; };
     void start();
     void refresh();
     bool connected() const { return bus.isConnected(); }
@@ -53,5 +53,5 @@ private:
     QTimer timer, edge;
     // Some players only report whole seconds. Watch for the moment one ends.
     double lastReport = -1, edgeUntil = 0;
-    int whole = 0, stuck = 0;
+    int stuck = 0, since = 0;
 };
