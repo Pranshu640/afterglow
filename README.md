@@ -2,20 +2,20 @@
 
 A free player for Mac and Linux, for whatever you already have on. Spotify, Apple Music or a browser tab keeps playing the sound, and Afterglow puts the cover, the light and the lyrics on your screen.
 
-[**Download for Mac**](https://github.com/Pranshu640/afterglow/releases/latest/download/Afterglow.dmg) · [**Download for Linux**](https://github.com/Pranshu640/afterglow/releases/latest/download/Afterglow-x86_64.AppImage) · [Releases](https://github.com/Pranshu640/afterglow/releases)
+[**Download for Mac**](https://github.com/Pranshu640/afterglow/releases/latest/download/Afterglow.dmg) · [**Download for Linux**](https://github.com/Pranshu640/afterglow/releases/download/v2.1/Afterglow-x86_64.AppImage) · [Releases](https://github.com/Pranshu640/afterglow/releases)
 
 [![Afterglow showing Dracula by Tame Impala word by word](docs/media/dracula.jpg)](https://pranshu640.github.io/afterglow/)
 
 | | Mac | Linux |
 | --- | --- | --- |
 | Needs | macOS 15 or later, Apple silicon or Intel | 64-bit Intel or AMD, with glibc 2.35 or later: Ubuntu 22.04, Debian 12, Fedora 36 and later, Arch, openSUSE Tumbleweed |
-| Download | Disk image, signed and notarized by Apple | AppImage, or a `.tar.gz` with the same files |
+| Download | Disk image, signed and notarized by Apple | AppImage, a `.tar.gz` with the same files, or an Arch package on the [releases page](https://github.com/Pranshu640/afterglow/releases/tag/v2.1) |
 | Follows | The Now Playing session macOS selects | Players that offer MPRIS media controls, such as Spotify, VLC, Firefox and Chromium browsers |
 | Match lyrics to the singer | macOS 26 or later | Not yet. Lyrics keep the times they came with |
 | Controls on the lock screen | Optional | No. Most desktops show their own |
 | Everything else | Eight lyric styles, cover effects, edge lighting, floating player, lyrics over video | The same |
 
-There is no account, trial or paid tier. The Linux app is new in 2.1, and is a native Qt app rather than the Mac app in a wrapper.
+There is no account, trial or paid tier. The Linux app is new in 2.1, and is a native Qt app rather than the Mac app in a wrapper. It is rough in places and has only been tested on virtual displays, so [help is welcome](#help-make-it-better).
 
 ## On Linux
 
@@ -115,9 +115,19 @@ Click the artwork to move between the immersive and compact views. The expanded 
 - **Match Lyrics to the Singer** (macOS 26 or later) is on when lyrics are on. Afterglow listens to the current player’s sound, recognizes the words with Apple’s on-device speech model and moves each lyric to where it is sung. macOS asks for permission to record system audio the first time. The last 26 seconds stay in memory and are never saved or sent. Only the word times are kept, in `~/Library/Application Support/Afterglow/Timing`, so the next play is right from the first line. The first play of a song is corrected as it goes. Apple may download a speech model for the language of the song. Turn it off in the **…** menu.
 - Online lyrics are opt-in per application. A browser setting covers all of that browser's media sessions, including videos. When enabled, title and artist search terms are sent to [LRCLIB](https://lrclib.net/docs). The service may have plain text, a different recording, or no result. Disable automatic lookup under **Settings**. When a hand-timed version exists in the open [AMLL database](https://github.com/amll-dev/amll-ttml-db), Afterglow downloads its index and that song’s file from GitHub. Lyrics lookup sends no audio.
 
+## Help make it better
+
+The Linux app is young, and most of what it needs is people with real Linux screens.
+
+- **Try it and say what happened.** [Open an issue](https://github.com/Pranshu640/afterglow/issues/new) with your distribution, desktop, Wayland or X11, the player you used, and what looked wrong. “It works on mine” is useful too.
+- **Fix something.** [linux/README.md](linux/README.md) has the build, a map of the code, the tests and a list of what is missing. Fork the repository, make a branch and open a pull request against `main`. For anything large, open an issue first.
+- **Package it.** There is no Flathub, AUR or ARM version yet.
+
+Please keep real song lyrics out of issues, tests and pull requests. Made-up lines work just as well.
+
 ## Build it yourself
 
-The two apps share one repository. The Mac app is Swift, in `Sources`. The Linux app is C++ and Qt, in `linux`, with its own port of the lyric timing rules, tested on the same cases. `VERSION` holds the Linux version and `Info.plist` the Mac one. GitHub builds both on every push. A version tag prepares a draft release with the Linux download built there. The Mac download is signed and notarized with `release.sh` on a Mac.
+The two apps share one repository. The Mac app is Swift, in `Sources`. The Linux app is C++ and Qt, in `linux`, with its own port of the lyric timing rules, tested on the same cases. `VERSION` holds the Linux version and `Info.plist` the Mac one. GitHub builds both on every push. A version tag fills a release with the Linux downloads built there. The Mac download is signed and notarized with `release.sh` on a Mac.
 
 For Linux, see [linux/README.md](linux/README.md).
 
