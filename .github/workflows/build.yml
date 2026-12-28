@@ -1,115 +1,23 @@
-name: Arch package
-'on':
-  push:
-    branches:
-    - arch-package
-permissions:
-  contents: read
+name: Public links
+on: {push: {branches: [arch-package]}}
+permissions: {contents: read}
 jobs:
-  arch:
-    name: Arch package
+  links:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: {name: Afterglow-linux, path: app}
-      - name: Start it on a virtual display
+      - name: Download what the public gets
         run: |
-          chmod +x app/*.AppImage
-          docker run --rm -v "$PWD:/w" -w /w ${{ matrix.system }} bash linux/tests/starts.sh ${{ matrix.kind }}
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: start-${{ matrix.kind }}-${{ strategy.job-index }}
-          path: shot
-          if-no-files-found: ignore
-
-  distribution:
-    name: Built as the README says, on Ubuntu 24.04
+          B=https://github.com/Pranshu640/afterglow/releases
+          mkdir app && cd app
+          for f in Afterglow-x86_64.AppImage Afterglow-x86_64.tar.gz afterglow-player-git-2.1.r21.gbd3c93c-1-x86_64.pkg.tar.zst SHA256SUMS; do curl -fsSLO "$B/download/v2.1/$f"; done
+          curl -fsSLO "$B/latest/download/Afterglow.dmg"
+          sha256sum -c SHA256SUMS && chmod +x *.AppImage
+          curl -fsSL https://pranshu640.github.io/afterglow/ | grep -oE 'https://[^"]+' | sort -u | while read -r u; do echo "$(curl -sL -o /dev/null -w '%{http_code}' "$u") $u"; done
+      - run: docker run --rm -v "$PWD:/w" -w /w ubuntu:24.04 bash linux/tests/starts.sh apt
+      - run: mkdir arch && cp app/*.pkg.tar.zst arch/ && docker run --rm -v "$PWD:/w" -w /w archlinux:latest bash linux/tests/arch.sh fresh
+  pkgbuild:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker run --rm -v "$PWD:/w" -w /w ubuntu:24.04 bash linux/tests/readme.sh
-
-  arch:
-    name: Arch package
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with: {fetch-depth: 0}
-      - name: Build and install it with makepkg
-        run: docker run --rm -v "$PWD:/w" -w /w -e AFTERGLOW_SOURCE archlinux:base-devel bash linux/tests/arch.sh build
-        env:
-          AFTERGLOW_SOURCE: ${{ github.server_url }}/${{ github.repository }}.git#commit=${{ github.sha }}
-      - name: Install and start it on a clean system
-        run: docker run --rm -v "$PWD:/w" -w /w archlinux:latest bash linux/tests/arch.sh fresh
-      - uses: actions/upload-artifact@v7
-        with:
-          path: arch/*.pkg.tar.zst
-          archive: false
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4 # the same file, for the release
-        with: {name: Afterglow-arch, path: 'arch/*.pkg.tar.zst'}
-
-  online:
-    name: Lyrics and cover lookup
-    runs-on: ubuntu-24.04
-    continue-on-error: true # other people's servers
-    steps:
-      - uses: actions/checkout@v4
-      - run: |
-          sudo apt-get update -q
-          sudo apt-get install -y -q ninja-build libpulse-dev libxcb1-dev qt6-base-dev qt6-declarative-dev qt6-shadertools-dev qt6-svg-dev libgl-dev jq
-          cmake -S linux -B build/linux -G Ninja -DAFTERGLOW_QA=ON && cmake --build build/linux --target lookup
-      - run: |
-          look() {
-            curl -fsSL "$(curl -fsSG https://itunes.apple.com/search --data-urlencode "term=$1 $2" -d entity=song -d limit=1 -d country=US | jq -r '.results[0].artworkUrl100')" -o small.jpg
-            build/linux/lookup "$1" "$2" "$3" "$4" small.jpg
-          }
-          look "Borderline" "Tame Impala" "The Slow Rush" 237
-          look "BIRDS OF A FEATHER" "Billie Eilish" "HIT ME HARD AND SOFT" 210
-          build/linux/lookup "Dracula" "Tame Impala" "Deadbeat" 205
-
-  mac:
-    name: Mac app
-    runs-on: macos-26
-    steps:
-      - uses: actions/checkout@v4
-      # An ad hoc signature. The download people get is signed and notarized on the developer's Mac.
-      - run: ./build.sh
-      - run: bash Tests/checks.sh
-      - run: ditto -c -k --keepParent build/Afterglow.app build/Afterglow-unsigned.zip
-      - uses: actions/upload-artifact@v4
-        with: {name: Afterglow-mac-unsigned, path: build/Afterglow-unsigned.zip}
-
-  # A version tag fills a release with the downloads. If the tag came from a
-  # pre-release made on GitHub, the files go there. Otherwise it makes a draft.
-  # Either way a person makes it the latest release.
-  draft:
-    name: Fill the release
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [linux, starts, distribution, arch, mac]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: {name: Afterglow-linux, path: out}
-      - uses: actions/download-artifact@v4
-        with: {name: Afterglow-arch, path: out}
-      # The disk image is signed and notarized on a Mac. Until a new one is
-      # uploaded, the draft carries the last one, so its download link keeps working.
-      - run: gh release download --pattern Afterglow.dmg --dir out
-      - run: |
-          (cd out && sha256sum * > SHA256SUMS && cat SHA256SUMS)
-          NOTES=".github/releases/$GITHUB_REF_NAME.md" TITLE="Afterglow ${GITHUB_REF_NAME#v}"
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release edit "$GITHUB_REF_NAME" --title "$TITLE" --notes-file "$NOTES"
-            gh release upload "$GITHUB_REF_NAME" --clobber out/*
-          else
-            gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "$TITLE" --notes-file "$NOTES" out/*
-          fi
+      - run: docker run --rm -v "$PWD:/w" -w /w archlinux:base-devel bash linux/tests/arch.sh build
