@@ -12,7 +12,7 @@ makedepends=('cmake' 'git' 'ninja' 'qt6-shadertools')
 provides=('afterglow-player')
 conflicts=('afterglow-player')
 options=('!debug')
-source=("afterglow::git+$url.git#branch=linux")
+source=("afterglow::git+$url.git")
 sha256sums=('SKIP')
 
 pkgver() {

@@ -19,6 +19,17 @@ build/linux/afterglow
 
 On Arch, [`packaging/arch/PKGBUILD`](packaging/arch/PKGBUILD) builds and installs it as a package with `makepkg -si`.
 
+## Where things are
+
+| Folder | What is in it |
+| --- | --- |
+| `src/core` | Tracks, lyrics and timing rules, with no interface. Ported from the Mac app, and tested on its cases |
+| `src` | Players over MPRIS, lyrics and cover lookup, sound, settings, and the windows |
+| `src/ui` | The lyric styles, the edge light and the cover, drawn on the graphics card |
+| `qml` | Windows, controls and menus |
+| `tests` | Everything under Tests below, and `player.py`, a pretend player to test against |
+| `packaging` | Desktop file, app details and the Arch package |
+
 ## What it can be told
 
 | Command | What it does |
@@ -39,6 +50,10 @@ On Arch, [`packaging/arch/PKGBUILD`](packaging/arch/PKGBUILD) builds and install
 
 ## What it can’t do yet
 
+These are good places to help. Report problems and ideas as [issues](https://github.com/Pranshu640/afterglow/issues).
+
+- Prove itself on real screens. It has been tested on virtual displays, with VLC and a pretend player, under Openbox and Sway. GNOME, KDE Plasma, Hyprland, high resolution screens, Spotify and browsers all need someone to try them.
 - Match the lyrics to the singer. The Mac app uses Apple’s speech model for that. Here the words keep the times from the lyrics file, estimated within a line where only lines are timed, and `[` and `]` shift them.
 - Run on ARM computers. Nothing in the code prevents it, but there is no download.
+- Install from Flathub or the AUR. Only the package file for Arch exists.
 - Show what plays next for players that don’t share their track list, which is most of them.
