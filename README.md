@@ -2,14 +2,14 @@
 
 A free player for Mac and Linux, for whatever you already have on. Spotify, Apple Music or a browser tab keeps playing the sound, and Afterglow puts the cover, the light and the lyrics on your screen.
 
-[**Download for Mac**](https://github.com/Pranshu640/afterglow/releases/latest/download/Afterglow.dmg) · [**Download for Linux**](https://github.com/Pranshu640/afterglow/releases/latest/download/Afterglow-x86_64.AppImage) · [Releases](https://github.com/Pranshu640/afterglow/releases)
+[**Download for Mac**](https://github.com/Pranshu640/afterglow/releases/latest/download/Afterglow.dmg) · [**Download for Linux**](https://github.com/Pranshu640/afterglow/releases/download/v2.1/Afterglow-x86_64.AppImage) · [Releases](https://github.com/Pranshu640/afterglow/releases)
 
 [![Afterglow showing Dracula by Tame Impala word by word](docs/media/dracula.jpg)](https://pranshu640.github.io/afterglow/)
 
 | | Mac | Linux |
 | --- | --- | --- |
 | Needs | macOS 15 or later, Apple silicon or Intel | 64-bit Intel or AMD, with glibc 2.35 or later: Ubuntu 22.04, Debian 12, Fedora 36 and later, Arch, openSUSE Tumbleweed |
-| Download | Disk image, signed and notarized by Apple | AppImage, a `.tar.gz` with the same files, or an Arch package on the [releases page](https://github.com/Pranshu640/afterglow/releases/latest) |
+| Download | Disk image, signed and notarized by Apple | AppImage, a `.tar.gz` with the same files, or an Arch package on the [releases page](https://github.com/Pranshu640/afterglow/releases/tag/v2.1) |
 | Follows | The Now Playing session macOS selects | Players that offer MPRIS media controls, such as Spotify, VLC, Firefox and Chromium browsers |
 | Match lyrics to the singer | macOS 26 or later | Not yet. Lyrics keep the times they came with |
 | Controls on the lock screen | Optional | No. Most desktops show their own |
