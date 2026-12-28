@@ -123,9 +123,11 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: {name: Afterglow-mac-unsigned, path: build/Afterglow-unsigned.zip}
 
-  # A version tag prepares a release as a draft. A person publishes it.
+  # A version tag fills a release with the downloads. If the tag came from a
+  # pre-release made on GitHub, the files go there. Otherwise it makes a draft.
+  # Either way a person makes it the latest release.
   draft:
-    name: Draft the release
+    name: Fill the release
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [linux, starts, distribution, arch, mac]
     runs-on: ubuntu-latest
@@ -145,4 +147,10 @@ jobs:
       - run: gh release download --pattern Afterglow.dmg --dir out
       - run: |
           (cd out && sha256sum * > SHA256SUMS && cat SHA256SUMS)
-          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Afterglow ${GITHUB_REF_NAME#v}" --notes-file ".github/releases/$GITHUB_REF_NAME.md" out/*
+          NOTES=".github/releases/$GITHUB_REF_NAME.md" TITLE="Afterglow ${GITHUB_REF_NAME#v}"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --title "$TITLE" --notes-file "$NOTES"
+            gh release upload "$GITHUB_REF_NAME" --clobber out/*
+          else
+            gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "$TITLE" --notes-file "$NOTES" out/*
+          fi

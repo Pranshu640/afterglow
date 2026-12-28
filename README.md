@@ -127,7 +127,7 @@ Please keep real song lyrics out of issues, tests and pull requests. Made-up lin
 
 ## Build it yourself
 
-The two apps share one repository. The Mac app is Swift, in `Sources`. The Linux app is C++ and Qt, in `linux`, with its own port of the lyric timing rules, tested on the same cases. `VERSION` holds the Linux version and `Info.plist` the Mac one. GitHub builds both on every push. A version tag prepares a draft release with the Linux download built there. The Mac download is signed and notarized with `release.sh` on a Mac.
+The two apps share one repository. The Mac app is Swift, in `Sources`. The Linux app is C++ and Qt, in `linux`, with its own port of the lyric timing rules, tested on the same cases. `VERSION` holds the Linux version and `Info.plist` the Mac one. GitHub builds both on every push. A version tag fills a release with the Linux downloads built there. The Mac download is signed and notarized with `release.sh` on a Mac.
 
 For Linux, see [linux/README.md](linux/README.md).
 
