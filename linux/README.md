@@ -9,7 +9,9 @@ You need CMake, Ninja, a C++20 compiler, Qt 6.4 or later and the PulseAudio clie
 ```bash
 sudo apt install ninja-build cmake g++ libpulse-dev libxcb1-dev libgl-dev \
   qt6-base-dev qt6-declarative-dev qt6-shadertools-dev qt6-svg-dev qt6-wayland \
-  qml6-module-qtquick-controls qml6-module-qtquick-dialogs qml6-module-qtquick-window qml6-module-qtqml-workerscript
+  qml6-module-qtquick-controls qml6-module-qtquick-templates qml6-module-qtquick-layouts \
+  qml6-module-qtquick-dialogs qml6-module-qtquick-window qml6-module-qtqml-workerscript \
+  qml6-module-qt-labs-folderlistmodel
 cmake -S linux -B build/linux -G Ninja
 cmake --build build/linux
 build/linux/afterglow
