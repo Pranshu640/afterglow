@@ -134,3 +134,12 @@ if (/Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent)) {
   other.href = mac
   main.textContent = 'Download for Linux'; other.textContent = 'Get it for Mac'
 }
+
+// Count which links get used. The address is read at the click, because Linux visitors get theirs swapped above
+const counted = [[/\.dmg$/, 'download-mac'], [/\.AppImage$/, 'download-linux'], [/\/releases$/, 'open-releases'], [/github\.com\/Pranshu640\/afterglow/, 'open-github']]
+document.addEventListener('click', e => {
+  const link = e.target.closest?.('a[href], [data-trailer]')
+  if (!link) return
+  const name = link.matches('[data-trailer]') ? 'watch-trailer' : counted.find(([address]) => address.test(link.href))?.[1]
+  if (name) window.goatcounter?.count?.({ path: name, title: name, event: true })
+})
